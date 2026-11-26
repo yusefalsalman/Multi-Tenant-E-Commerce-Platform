@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Project Roadmap · Multi-Tenant E-Commerce Platform</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #192739;
+      background: #f3f6f8;
+      --accent: #087667;
+      --border: #d6e0e6;
+      --muted: #475b70;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; }
+    button, summary, label { cursor: pointer; }
+    :focus-visible { outline: 3px solid #008c7b; outline-offset: 4px; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    header {
+      background: radial-gradient(ellipse at 90% 0%, #164c50, transparent 58%), #102638;
+      color: #fff;
+      padding: 52px 0 68px;
+    }
+    .eyebrow { margin: 0; font-size: .78rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    header .eyebrow { color: #91e4d5; }
+    h1 { max-width: 16ch; margin: 14px 0 16px; font-size: clamp(2.25rem, 6vw, 4rem); line-height: 1.02; letter-spacing: -.045em; }
+    header .intro { max-width: 64ch; margin: 0; color: #d4e4e9; line-height: 1.65; }
+    .stack { margin: 20px 0 0; color: #aee2db; font-size: .92rem; }
+    main { padding-bottom: 56px; }
+    .overview, aside, details, .scope { background: #fff; border: 1px solid var(--border); border-radius: 15px; }
+    .overview {
+      position: relative; margin-top: -30px; padding: 19px 24px;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px;
+      box-shadow: 0 8px 22px #182f4510;
+    }
+    .overview strong { display: block; }
+    #storage-note { display: block; margin-top: 4px; }
+    #progress-label { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 750; }
+    progress { grid-column: 1 / -1; width: 100%; height: 9px; border: 0; border-radius: 20px; overflow: hidden; background: #e3ebef; }
+    progress::-webkit-progress-bar { background: #e3ebef; }
+    progress::-webkit-progress-value { background: var(--accent); }
+    progress::-moz-progress-bar { background: var(--accent); }
+    .layout { display: grid; grid-template-columns: 242px minmax(0, 1fr); gap: 24px; margin-top: 26px; align-items: start; }
+    aside { padding: 18px 14px; position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto; }
+    aside .eyebrow { padding-left: 8px; color: var(--muted); }
+    nav ol { padding: 0; margin: 12px 0 0; list-style: none; }
+    nav a { display: flex; gap: 10px; align-items: baseline; padding: 8px; border-radius: 7px; text-decoration: none; font-size: .9rem; }
+    nav a:hover, nav a[aria-current="location"] { color: #075d52; background: #e8f6f2; }
+    .nav-number { color: var(--accent); font-size: .77rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .scope { padding: 20px 23px; }
+    .scope h2, .section-heading h2 { margin: 0; font-size: 1.32rem; letter-spacing: -.025em; }
+    .scope p { margin: 9px 0 0; line-height: 1.55; color: var(--muted); }
+    .next { padding: 10px 13px; border-left: 3px solid var(--accent); background: #edf8f5; color: #164c46 !important; border-radius: 0 7px 7px 0; }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 25px 0 12px; }
+    button { border: 1px solid var(--border); background: white; color: #075d52; border-radius: 7px; font: inherit; font-size: .86rem; font-weight: 650; padding: 7px 11px; }
+    button:hover { background: #e8f6f2; }
+    details { margin-bottom: 11px; scroll-margin-top: 14px; }
+    details[open] { border-color: #a8cfc6; }
+    summary { list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 13px; align-items: center; padding: 16px; }
+    summary::-webkit-details-marker { display: none; }
+    .phase-number { display: grid; place-items: center; width: 36px; height: 36px; background: #e8f6f2; color: #075d52; border-radius: 10px; font-size: .84rem; font-weight: 800; }
+    .phase-title { font-weight: 750; line-height: 1.25; }
+    .phase-count { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .82rem; white-space: nowrap; }
+    .chevron { color: var(--accent); font-size: 1.2rem; transition: transform .15s ease; }
+    details[open] .chevron { transform: rotate(90deg); }
+    .phase-content { padding: 0 17px 15px; }
+    .phase-goal { color: var(--muted); margin: 0 0 8px; line-height: 1.55; }
+    .tasks { list-style: none; padding: 0; margin: 0; }
+    .tasks li + li { border-top: 1px solid #e6ecef; }
+    .task { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px; align-items: start; padding: 11px 2px; line-height: 1.48; }
+    .task:hover { background: #f5faf9; }
+    input[type=checkbox] { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); cursor: pointer; }
+    .task:has(input:checked) { color: var(--muted); }
+    .task:has(input:checked) strong { text-decoration: line-through; }
+    .task small { display: block; color: var(--muted); font-size: .89rem; margin-top: 2px; }
+    .tasks .verification { margin-top: 5px; border: 0; border-radius: 8px; padding-inline: 9px; background: #eaf6f3; }
+    .verification strong { color: #075d52; }
+    footer { color: var(--muted); font-size: .85rem; line-height: 1.5; margin-top: 19px; }
+    @media (max-width: 760px) {
+      .wrap { width: calc(100% - 28px); }
+      header { padding-top: 35px; }
+      .layout { grid-template-columns: 1fr; gap: 15px; }
+      aside { position: static; max-height: none; }
+      nav ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      summary { gap: 8px; padding: 12px; }
+      .phase-content { padding-inline: 12px; }
+    }
+    @media (max-width: 370px) { nav ol { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow">Full-stack project roadmap</p>
+      <h1>Multi-Tenant E-Commerce Platform</h1>
+      <p class="intro">Build a shared platform where merchants run isolated stores and shoppers can browse, buy, and track orders.</p>
+      <p class="stack">ASP.NET Core · React + TypeScript · PostgreSQL · Redis</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="overview" aria-label="Overall progress">
+      <div>
+        <strong>Roadmap progress</strong>
+        <small id="storage-note">Checklist progress is saved in this browser when local storage is available.</small>
+      </div>
+      <output id="progress-label" aria-live="polite"></output>
+      <progress id="progress" aria-label="Completed roadmap tasks" value="0"></progress>
+    </section>
+    <div class="layout">
+      <aside>
+        <p class="eyebrow">Jump to a phase</p>
+        <nav aria-label="Roadmap phases"><ol id="phase-nav"></ol></nav>
+      </aside>
+      <div>
+        <section class="scope" aria-labelledby="scope-heading">
+          <h2 id="scope-heading">What we’re building</h2>
+          <p>Customers browse and order from a store. Vendors manage their store’s catalog, stock, customers, and orders. SuperAdmins manage tenants through explicit platform permissions.</p>
+          <p>Store data is scoped by <code>TenantId</code>. Clean Architecture places use cases in Application and business rules in Domain. EF Core writes to PostgreSQL, Dapper serves targeted reads, and Redis holds temporary carts and cached data.</p>
+          <p>For each task, we’ll explain what changes, why it matters, how it works, and where it connects. We’ll verify the result together before checking it off and agree before starting the next phase.</p>
+          <p class="next"><strong>First release:</strong> A platform admin creates a store and assigns a vendor. The vendor publishes a product and sets its stock. A customer adds the product to their cart, places an order, and can see it in their order history. The vendor can see the order in their store.</p>
+          <p><strong>Acceptance criteria:</strong> The order is saved and visible to the shopper and their store’s vendor. If two shoppers try to reserve the last unit, only one can reserve it. The API denies a vendor access to another store’s private data.</p>
+          <p><strong>Payment decision:</strong> Simulate successful and failed payments in the MVP. A success marks the order as paid and converts the reservation into a sale. A failure leaves the order pending so the shopper can retry while the reservation is active. Expiry releases the stock. Stripe is deferred.</p>
+          <p><strong>Stores and accounts:</strong> Storefronts use <code>/stores/{slug}</code>, where the API resolves the unique slug to a <code>TenantId</code>. Customers use one platform account across stores. A vendor can manage only stores where they have an explicit membership. SuperAdmins manage tenants through platform routes.</p>
+          <p><strong>Cart access:</strong> Guests can browse published products. Customers sign in before adding to a cart. Carts and orders are scoped to both the store and the customer, so switching stores opens a separate cart.</p>
+          <p><strong>Shipping and totals:</strong> The MVP supports local delivery with a flat shipping fee per order. The shopper enters a delivery address, and the total is the item subtotal plus shipping. The demo does not calculate a separate tax.</p>
+          <p><strong>Order flow:</strong> Awaiting payment → Paid → Shipped → Delivered. The vendor updates shipping and delivery manually. A failed payment keeps the order awaiting payment and allows another attempt while the reservation is active. An expired unpaid reservation cancels the order and releases the stock.</p>
+        </section>
+        <section aria-labelledby="phases-heading">
+          <div class="section-heading">
+            <h2 id="phases-heading">Phases &amp; checklists</h2>
+            <button id="toggle-phases" type="button" aria-controls="phases">Expand all</button>
+          </div>
+          <div id="phases"></div>
+          <noscript>Enable JavaScript to display the roadmap and use its checkboxes.</noscript>
+        </section>
+        <footer>Check off a task after we verify it. Progress belongs to this browser and file location.</footer>
+      </div>
+    </div>
+  </main>
+  <script>
+    const phases = [
+      {
+        id: "setup", name: "MVP & workspace",
+        goal: "Agree on what the first release must do and make the project reproducible locally.",
+        tasks: [
+          ["Inspect the workspace and define the MVP", "Review existing files, map the shopper, vendor, and platform admin journeys, and agree on acceptance criteria."],
+          ["Decide store and account behavior", "Use path-based store URLs, shared customer accounts, explicit vendor memberships, and sign-in before adding to a store-specific cart."],
+          ["Define commerce rules for the MVP", "Use simulated payments, flat local shipping, and manual fulfillment. Cancel unpaid orders and release their stock when reservations expire."],
+          ["Set up the repository workflow", "Keep backend/src, backend/tests, and frontend in one Git repository. Use main as the baseline and review feature branches before merging. Document local configuration in .env.example and keep real values in ignored files or local secret storage."],
+          ["Set up the .NET solution", "Created Domain, Application, Infrastructure, API, and two xUnit projects in MultiTenantCommerce.slnx. Reviewed the project references and verified that all six projects build with zero warnings and errors."],
+          ["Set up the React app", "Created the Vite, React, and TypeScript starter in frontend/. Confirmed strict TypeScript, passed lint and the production build, and verified the app renders in Chrome."],
+          ["Set up local services and API docs", "Run PostgreSQL and Redis with Docker Compose. Add startup configuration, a health endpoint, and Swagger/OpenAPI."],
+          ["Verify the local setup", "Start the dependencies, build both apps, and open the frontend and API docs using the documented commands."]
+        ]
+      },
+      {
+        id: "tenancy", name: "Domain & tenant isolation",
+        goal: "Make tenant ownership part of the domain, request context, and database design.",
+        tasks: [
+          ["Model the domain", "Map tenants, users and memberships, products and variants, stock, orders and lines, reservations, and payment records. Define where carts fit."],
+          ["Define business invariants", "Set rules for money, currency, SKU, and quantities. Preserve an order’s product and price snapshots."],
+          ["Resolve the tenant on each request", "Implement request-scoped tenant context and handle missing, unknown, and inactive stores."],
+          ["Enforce store ownership in EF Core and PostgreSQL", "Add global query filters, enforce ownership on writes, and use tenant-aware uniqueness and foreign keys where required."],
+          ["Configure auditing and concurrency", "Use EF Core interceptors for timestamps and actors. Map PostgreSQL xmin as the inventory concurrency token."],
+          ["Create the first migration and seed data", "Seed two stores that reuse a SKU so tests can distinguish valid tenant-local uniqueness from cross-store data leaks."],
+          ["Verify tenant isolation on real PostgreSQL", "Check scoped reads and writes and confirm the database rejects cross-store relationships."]
+        ]
+      },
+      {
+        id: "auth", name: "Auth & tenant management",
+        goal: "Authenticate users and allow each role to act only within its permitted scope.",
+        tasks: [
+          ["Implement account flows", "Build registration or provisioning, password hashing, and sign-in for the agreed account model."],
+          ["Add JWT and refresh sessions", "Set access token lifetime and implement refresh storage, rotation, expiry, revocation, and logout. Decide how browser token handling fits the hosting setup."],
+          ["Enforce roles and memberships", "Add SuperAdmin, Vendor, and Customer policies, check store membership, and define when membership changes take effect for existing sessions."],
+          ["Build platform tenant workflows", "Create or disable stores and assign vendor access through explicit platform operations. Audit sensitive changes."],
+          ["Add the MediatR pipeline behaviors", "Use FluentValidation, structured logging, and consistent API errors. Correlate requests in Serilog and redact credentials."],
+          ["Verify the auth and role matrix", "Exercise sign-in, refresh, logout, membership changes, and permitted and denied operations across both stores."]
+        ]
+      },
+      {
+        id: "catalog", name: "Catalog & inventory",
+        goal: "Let vendors manage stock and products and give customers fast access to published items.",
+        tasks: [
+          ["Build catalog commands", "Create, edit, publish, and archive products and variants. Validate SKU uniqueness, prices, and publication rules."],
+          ["Build inventory adjustment commands", "Track stock on hand, reserved stock, and availability. Record who made each adjustment and why."],
+          ["Handle concurrent writes", "Persist commands with EF Core and return a clear conflict or safe retry path for stale inventory changes."],
+          ["Build Dapper read queries", "Serve public product browsing and vendor stock views with explicit tenant predicates, SQL parameters, filters, sorting, pagination, and supporting indexes."],
+          ["Document catalog and inventory contracts", "Define customer and vendor DTOs and publish the endpoints in OpenAPI."],
+          ["Verify storefront visibility and stock conflicts", "Confirm shoppers see only published items from their store and simultaneous updates cannot overwrite stock silently."]
+        ]
+      },
+      {
+        id: "checkout", name: "Cart, checkout & orders",
+        goal: "Turn a temporary cart into an order while keeping stock and payment state consistent.",
+        tasks: [
+          ["Implement Redis carts", "Scope carts by tenant and shopper or guest session. Add quantity changes, item removal, expiry, and guest cart merge if in scope."],
+          ["Revalidate the cart during checkout", "Read authoritative prices, publication status, and stock. Save a purchase snapshot with the order."],
+          ["Create orders and reserve stock atomically", "Write the pending order and reservation in one transaction. Recheck stock on xmin conflicts and support idempotent checkout requests."],
+          ["Implement simulated payments", "Associate attempts with orders and generate success or failure inside the app for checkout testing. Integrate Stripe in a later release."],
+          ["Apply payment and reservation transitions", "Convert reservations into sales on payment and release them on expiry or cancellation. Handle duplicate events and late payment confirmation."],
+          ["Build customer and vendor order workflows", "Add order history and vendor order management. Enforce role permissions and allowed status transitions."],
+          ["Verify checkout under concurrency and retries", "Race two shoppers for the last unit and exercise successful and failed payments, duplicate events, repeated checkout, and cancellation."]
+        ]
+      },
+      {
+        id: "frontend", name: "React storefront & dashboards",
+        goal: "Connect the API to the shopper, vendor, and platform admin experiences.",
+        tasks: [
+          ["Set up layouts, components, and routes", "Use Tailwind CSS, shadcn/ui, and React Router for storefront, account, vendor, and admin routes."],
+          ["Connect typed API calls", "Align TypeScript contracts with OpenAPI. Configure Axios for auth, one shared refresh attempt during concurrent expiry, and consistent errors."],
+          ["Separate server data from local UI state", "Scope TanStack Query keys by store and access context. Invalidate after mutations and use Zustand for session and cart UI state."],
+          ["Build the shopper screens", "Implement catalog, product details, cart, checkout, confirmation, and order history."],
+          ["Build vendor and platform screens", "Add product, stock, order, and scoped customer views for vendors. Add tenant and vendor management for platform admins."],
+          ["Make forms and states usable", "Use React Hook Form and Zod, surface API validation, and cover loading, error, and empty states, keyboard use, and narrow screens."],
+          ["Verify all three roles in the browser", "Walk through each journey and check that switching stores or signing into another account clears private data from the prior context."]
+        ]
+      },
+      {
+        id: "operations", name: "Caching & background jobs",
+        goal: "Speed up frequent reads and recover stock from abandoned checkouts.",
+        tasks: [
+          ["Measure catalog and reporting queries", "Review PostgreSQL query plans and identify reads that benefit from Redis."],
+          ["Cache selected reads safely", "Use tenant-scoped keys, expiration, and invalidation after committed writes. Keep checkout availability and pricing grounded in PostgreSQL."],
+          ["Build the reservation expiry worker", "Use a BackgroundService to find expired unpaid reservations in batches and apply the same release rules as other application flows."],
+          ["Handle retries and multiple instances", "Make repeated expiry work safe and verify the worker’s behavior when payment confirmation races it."],
+          ["Add operational signals", "Record worker outcomes, checkout failures, and service health. Add low-stock reports or alerts if in scope."],
+          ["Verify cache and worker recovery", "Exercise invalidation, Redis failure behavior, worker restarts, and simultaneous expiry and payment operations."]
+        ]
+      },
+      {
+        id: "testing", name: "Release testing & hardening",
+        goal: "Prove the release meets the MVP criteria with realistic data and dependencies.",
+        tasks: [
+          ["Complete unit and integration coverage", "Use xUnit for domain rules and real PostgreSQL or Redis for scenarios that depend on their behavior."],
+          ["Review tenant boundaries end to end", "Cover EF Core, Dapper, reporting, caches, background jobs, and management workflows. Check API responses and persisted data."],
+          ["Exercise checkout failure cases", "Cover concurrent requests, payment retries, duplicate delivery, and service restarts."],
+          ["Run browser journeys and accessibility checks", "Verify the main user flows, keyboard navigation, and mobile layouts."],
+          ["Verify deployment settings", "Check CORS, cookies, HTTPS, token expiration, secrets, request limits, and rate limiting on sensitive endpoints."],
+          ["Compare results to the MVP criteria", "Record performance results and tradeoffs. Fix release blockers."],
+          ["Verify a clean release run", "Build and run the release checks from a clean environment with a freshly migrated database."]
+        ]
+      },
+      {
+        id: "deployment", name: "CI/CD & deployment",
+        goal: "Deploy a verified release and document how to run, recover, and demonstrate it.",
+        tasks: [
+          ["Set up GitHub checks", "Run backend build and tests, frontend lint and build, and integration tests against PostgreSQL and Redis."],
+          ["Prepare the API image and database workflow", "Set environment-specific configuration, migration execution, backups, restore, and rollback."],
+          ["Provision staging services", "Configure Render for the API and Vercel for the frontend, or use the agreed hosts. Connect managed PostgreSQL and Redis."],
+          ["Configure deployment settings", "Set secrets, allowed origins, HTTPS, and health checks. Keep simulated payments in the demo or test environment."],
+          ["Test the staging deployment", "Smoke-test two stores, vendor access, checkout, payments, and reservation expiry with test data."],
+          ["Release and check production", "After staging passes, verify the production version, health, logs, and key journeys."],
+          ["Document the platform and prepare a demo", "Record architecture decisions, local setup, deployment, and a walkthrough from storefront request to authorization, business rules, and persistence."],
+          ["Verify the deployed MVP", "Check the release against the criteria agreed in Phase 1 and walk through the architecture together."]
+        ]
+      }
+    ];
+
+    const storageKey = "multi-tenant-commerce-roadmap-v1";
+    const storageNote = document.querySelector("#storage-note");
+    const storageUnavailable = () => {
+      storageNote.textContent = "Your browser is blocking local storage. Progress lasts until you close or reload this page.";
+    };
+    const verifiedTasks = ["setup-1", "setup-2", "setup-3", "setup-4", "setup-5", "setup-6"];
+    let completed = new Set(verifiedTasks);
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+      if (Array.isArray(saved)) completed = new Set([...verifiedTasks, ...saved]);
+      else if (Array.isArray(saved?.completed)) {
+        // Earlier saves recorded overrides after setup-1 was the only verified task.
+        const previouslyVerified = Array.isArray(saved.verified) ? saved.verified : ["setup-1"];
+        const newlyVerified = verifiedTasks.filter(id => !previouslyVerified.includes(id));
+        completed = new Set([...saved.completed, ...newlyVerified]);
+      }
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) storageUnavailable();
+    }
+
+    const create = (tag, className, content) => {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (content !== undefined) element.textContent = content;
+      return element;
+    };
+    const navigation = document.querySelector("#phase-nav");
+    const checklist = document.querySelector("#phases");
+    const progress = document.querySelector("#progress");
+    const progressLabel = document.querySelector("#progress-label");
+    const togglePhases = document.querySelector("#toggle-phases");
+    const phaseViews = [];
+
+    function updateProgress() {
+      let checked = 0;
+      let total = 0;
+      for (const { inputs, count } of phaseViews) {
+        const phaseChecked = inputs.filter(input => input.checked).length;
+        count.textContent = phaseChecked + " / " + inputs.length;
+        count.setAttribute("aria-label", phaseChecked + " of " + inputs.length + " tasks complete");
+        checked += phaseChecked;
+        total += inputs.length;
+      }
+      progress.max = total;
+      progress.value = checked;
+      progressLabel.textContent = checked + " / " + total + " tasks";
+    }
+
+    phases.forEach(({ id, name, goal, tasks }, index) => {
+      const phaseNumber = String(index + 1).padStart(2, "0");
+      const link = create("a");
+      link.href = "#" + id;
+      link.append(create("span", "nav-number", phaseNumber), create("span", null, name));
+      const navItem = create("li");
+      navItem.append(link);
+      navigation.append(navItem);
+
+      const details = create("details");
+      details.id = id;
+      details.open = index === 0;
+      const summary = create("summary");
+      const number = create("span", "phase-number", phaseNumber);
+      number.setAttribute("aria-label", "Phase " + (index + 1));
+      const count = create("span", "phase-count");
+      const chevron = create("span", "chevron", "›");
+      chevron.setAttribute("aria-hidden", "true");
+      summary.append(number, create("span", "phase-title", name), count, chevron);
+
+      const content = create("div", "phase-content");
+      const list = create("ol", "tasks");
+      const inputs = tasks.map(([title, explanation], taskIndex) => {
+        const taskId = id + "-" + (taskIndex + 1);
+        const verify = taskIndex === tasks.length - 1;
+        const item = create("li", verify ? "verification" : null);
+        const label = create("label", "task");
+        const input = create("input");
+        input.type = "checkbox";
+        input.id = taskId;
+        input.checked = completed.has(taskId);
+        const copy = create("span");
+        const taskTitle = create("strong", null, taskIndex === 0 && index === 0 ? "Step 1 · " + title : title);
+        taskTitle.id = taskId + "-title";
+        input.setAttribute("aria-labelledby", taskTitle.id);
+        copy.append(taskTitle, create("small", null, explanation));
+        label.append(input, copy);
+        item.append(label);
+        list.append(item);
+
+        input.addEventListener("change", () => {
+          if (input.checked) completed.add(taskId);
+          else completed.delete(taskId);
+          try {
+            localStorage.setItem(storageKey, JSON.stringify({
+              completed: [...completed],
+              verified: verifiedTasks
+            }));
+          } catch {
+            storageUnavailable();
+          }
+          updateProgress();
+        });
+        return input;
+      });
+      content.append(create("p", "phase-goal", goal), list);
+      details.append(summary, content);
+      checklist.append(details);
+      phaseViews.push({ details, link, inputs, count });
+    });
+
+    function openLinkedPhase() {
+      const hash = location.hash;
+      for (const { details, link } of phaseViews) {
+        if (link.hash === hash) {
+          details.open = true;
+          link.setAttribute("aria-current", "location");
+          details.scrollIntoView();
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+    }
+    window.addEventListener("hashchange", openLinkedPhase);
+    navigation.addEventListener("click", event => {
+      const link = event.target.closest("a");
+      if (link && link.hash === location.hash) openLinkedPhase();
+    });
+    function updateToggleLabel() {
+      togglePhases.textContent = phaseViews.every(({ details }) => details.open) ? "Collapse all" : "Expand all";
+    }
+    for (const { details } of phaseViews) details.addEventListener("toggle", updateToggleLabel);
+    togglePhases.addEventListener("click", () => {
+      const expand = phaseViews.some(({ details }) => !details.open);
+      for (const { details } of phaseViews) details.open = expand;
+      updateToggleLabel();
+    });
+    updateProgress();
+    openLinkedPhase();
+    updateToggleLabel();
+  </script>
+</body>
+</html>
