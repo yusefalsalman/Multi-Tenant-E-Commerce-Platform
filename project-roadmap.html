@@ -154,8 +154,8 @@
           ["Set up the repository workflow", "Keep backend/src, backend/tests, and frontend in one Git repository. Use main as the baseline and review feature branches before merging. Document local configuration in .env.example and keep real values in ignored files or local secret storage."],
           ["Set up the .NET solution", "Created Domain, Application, Infrastructure, API, and two xUnit projects in MultiTenantCommerce.slnx. Reviewed the project references and verified that all six projects build with zero warnings and errors."],
           ["Set up the React app", "Created the Vite, React, and TypeScript starter in frontend/. Confirmed strict TypeScript, passed lint and the production build, and verified the app renders in Chrome."],
-          ["Set up local services and API docs", "Run PostgreSQL and Redis with Docker Compose. Add startup configuration, a health endpoint, and Swagger/OpenAPI."],
-          ["Verify the local setup", "Start the dependencies, build both apps, and open the frontend and API docs using the documented commands."]
+          ["Set up local services and API docs", "Configured PostgreSQL and Redis in Docker Compose. Added the API health endpoint and Swagger/OpenAPI for local development."],
+          ["Verify the local setup", "Documented startup in README.md. Verified PostgreSQL readiness, Redis PONG, both builds, frontend lint, API health, and that Swagger and React render in Chrome."]
         ]
       },
       {
@@ -267,7 +267,7 @@
     const storageUnavailable = () => {
       storageNote.textContent = "Your browser is blocking local storage. Progress lasts until you close or reload this page.";
     };
-    const verifiedTasks = ["setup-1", "setup-2", "setup-3", "setup-4", "setup-5", "setup-6"];
+    const verifiedTasks = ["setup-1", "setup-2", "setup-3", "setup-4", "setup-5", "setup-6", "setup-7", "setup-8"];
     let completed = new Set(verifiedTasks);
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
