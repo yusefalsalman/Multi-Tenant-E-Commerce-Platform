@@ -79,6 +79,12 @@
     .task small { display: block; color: var(--muted); font-size: .89rem; margin-top: 2px; }
     .tasks .verification { margin-top: 5px; border: 0; border-radius: 8px; padding-inline: 9px; background: #eaf6f3; }
     .verification strong { color: #075d52; }
+    details.is-complete { background: #eef0f2; border-color: #c7cdd3; }
+    .is-complete .phase-number, nav a.is-complete { background: #dce1e6; color: #394653; }
+    nav a.is-complete:hover, nav a.is-complete[aria-current="location"] { background: #cdd5dc; }
+    .is-complete :is(.nav-number, .chevron, .verification strong) { color: #394653; }
+    .is-complete .phase-count { color: #394653; font-weight: 750; }
+    .is-complete .task:hover, .is-complete .verification { background: #e3e7eb; }
     footer { color: var(--muted); font-size: .85rem; line-height: 1.5; margin-top: 19px; }
     @media (max-width: 760px) {
       .wrap { width: calc(100% - 28px); }
@@ -298,10 +304,12 @@
     function updateProgress() {
       let checked = 0;
       let total = 0;
-      for (const { inputs, count } of phaseViews) {
+      for (const { details, link, inputs, count } of phaseViews) {
         const phaseChecked = inputs.filter(input => input.checked).length;
-        count.textContent = phaseChecked + " / " + inputs.length;
-        count.setAttribute("aria-label", phaseChecked + " of " + inputs.length + " tasks complete");
+        const phaseComplete = phaseChecked === inputs.length;
+        details.classList.toggle("is-complete", phaseComplete);
+        link.classList.toggle("is-complete", phaseComplete);
+        count.textContent = phaseChecked + " / " + inputs.length + (phaseComplete ? " · Complete" : "");
         checked += phaseChecked;
         total += inputs.length;
       }
