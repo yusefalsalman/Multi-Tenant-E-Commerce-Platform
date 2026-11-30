@@ -168,9 +168,9 @@
         id: "tenancy", name: "Domain & tenant isolation",
         goal: "Make tenant ownership part of the domain, request context, and database design.",
         tasks: [
-          ["Model the domain", "Map tenants, users and memberships, products and variants, stock, orders and lines, reservations, and payment records. Define where carts fit."],
-          ["Define business invariants", "Set rules for money, currency, SKU, and quantities. Preserve an order’s product and price snapshots."],
-          ["Resolve the tenant on each request", "Implement request-scoped tenant context and handle missing, unknown, and inactive stores."],
+          ["Model the domain", "Reviewed the ERD for ten PostgreSQL tables, including tenant-aware relationships. Carts live in Redis. The diagram and editable source are in docs/."],
+          ["Define business invariants", "Use one currency per store and a price per variant. Snapshot the item name and unit price, order currency, and shipping fee at checkout. Trim and uppercase SKUs and require uniqueness within each store. Require positive order quantities and keep reserved stock between zero and on-hand stock. Successful payment consumes reserved and on-hand stock; expiry releases reserved stock only."],
+          ["Resolve the tenant on each request", "Resolve the slug from store routes such as /api/stores/coffee-shop/products to an active TenantID. Return 404 for unknown or inactive stores and make the resolved ID available only for the current request. Vendor access still requires a separate membership check."],
           ["Enforce store ownership in EF Core and PostgreSQL", "Add global query filters, enforce ownership on writes, and use tenant-aware uniqueness and foreign keys where required."],
           ["Configure auditing and concurrency", "Use EF Core interceptors for timestamps and actors. Map PostgreSQL xmin as the inventory concurrency token."],
           ["Create the first migration and seed data", "Seed two stores that reuse a SKU so tests can distinguish valid tenant-local uniqueness from cross-store data leaks."],
@@ -273,7 +273,10 @@
     const storageUnavailable = () => {
       storageNote.textContent = "Your browser is blocking local storage. Progress lasts until you close or reload this page.";
     };
-    const verifiedTasks = ["setup-1", "setup-2", "setup-3", "setup-4", "setup-5", "setup-6", "setup-7", "setup-8"];
+    const verifiedTasks = [
+      "setup-1", "setup-2", "setup-3", "setup-4", "setup-5", "setup-6", "setup-7", "setup-8",
+      "tenancy-1", "tenancy-2"
+    ];
     let completed = new Set(verifiedTasks);
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
