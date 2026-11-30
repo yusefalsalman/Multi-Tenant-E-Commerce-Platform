@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1135" viewBox="0 0 1600 1135" role="img" aria-labelledby="title description">
+<title id="title">Multi-Tenant E-Commerce Platform database ERD</title>
+<desc id="description">Ten PostgreSQL entities for accounts, catalog, inventory, orders, reservations and simulated payments. Teal arrows represent tenant-scoped composite foreign keys.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#65778b" stroke-width="1.6"/></marker>
+<marker id="composite" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#187363" stroke-width="1.6"/></marker>
+<style>text{font-family:"Segoe UI",sans-serif;fill:#18293b}.title{font-size:37px;font-weight:730}.sub{font-size:17px;fill:#4a6074}.caps{font-size:13px;font-weight:750;letter-spacing:2px}.card{font-size:20px;font-weight:720}.field{font-family:Consolas,monospace;font-size:15px}.type,.key{font-family:Consolas,monospace;font-size:13px;fill:#4a6074}.key{font-weight:bold}.note-title{font-size:17px;font-weight:720}.note{font-size:14px;fill:#40576b}.legend{font-size:14px;font-weight:600}.card[fill="#304f82"]{fill:#304f82}.card[fill="#185d52"]{fill:#185d52}.card[fill="#814414"]{fill:#814414}</style>
+</defs>
+<rect width="1600" height="1135" fill="#f3f6f9"/>
+<text x="64" y="39" class="caps" style="fill:#186759">PHASE 2 / DATABASE DESIGN</text>
+<text x="64" y="86" class="title">Multi-Tenant E-Commerce Platform</text>
+<text x="64" y="118" class="sub">PostgreSQL entity relationships for the MVP</text>
+<path d="M64 139 H1534" stroke="#c7d3dd"/>
+<path d="M1171 58 H1205" stroke="#65778b" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1217" y="63" class="legend">Foreign key → parent</text>
+<path d="M1171 84 H1205" stroke="#187363" stroke-width="2" marker-end="url(#composite)"/>
+<text x="1217" y="89" class="legend">Composite foreign key → parent</text>
+<text x="1171" y="115" class="sub" style="font-size:13px">PK: Primary key · FK: Foreign key · 1:1: at most one child</text>
+<path d="M460 219 H358" fill="none" stroke="#65778b" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M860 219 H754" fill="none" stroke="#187363" stroke-width="2" stroke-linejoin="round" marker-end="url(#composite)"/>
+<path d="M1240 219 H1154" fill="none" stroke="#187363" stroke-width="2" stroke-linejoin="round" marker-end="url(#composite)"/>
+<path d="M211 475 V355" fill="none" stroke="#65778b" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M211 609 V835" fill="none" stroke="#65778b" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M460 530 H407 V290 H358" fill="none" stroke="#65778b" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M460 690 H420 V890 H358" fill="none" stroke="#65778b" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M860 531 H754" fill="none" stroke="#187363" stroke-width="2" stroke-linejoin="round" marker-end="url(#composite)"/>
+<path d="M1007 475 V411" fill="none" stroke="#187363" stroke-width="2" stroke-linejoin="round" marker-end="url(#composite)"/>
+<path d="M607 835 V777" fill="none" stroke="#187363" stroke-width="2" stroke-linejoin="round" marker-end="url(#composite)"/>
+<path d="M1007 835 V749" fill="none" stroke="#187363" stroke-width="2" stroke-linejoin="round" marker-end="url(#composite)"/>
+<text x="1183" y="207" class="legend" style="fill:#186759">1:1</text>
+<text x="1020" y="793" class="legend" style="fill:#186759">1:1</text>
+<g transform="translate(64,165)">
+<rect width="294" height="190" rx="14" fill="#fff" stroke="#c7d3dd"/>
+<path d="M14 1 H280 Q293 1 293 14 V48 H1 V14 Q1 1 14 1" fill="#e9effb"/>
+<text x="17" y="31" class="card" fill="#304f82">Tenant</text>
+<text x="17" y="75" class="field">TenantID</text><text x="172" y="75" class="type">int</text><text x="277" y="75" text-anchor="end" class="key">PK</text><path d="M16 84 H278" stroke="#edf1f5"/>
+<text x="17" y="103" class="field">Name</text><text x="172" y="103" class="type">varchar</text><text x="277" y="103" text-anchor="end" class="key"></text><path d="M16 112 H278" stroke="#edf1f5"/>
+<text x="17" y="131" class="field">Slug</text><text x="172" y="131" class="type">varchar</text><text x="277" y="131" text-anchor="end" class="key">UNIQUE</text><path d="M16 140 H278" stroke="#edf1f5"/>
+<text x="17" y="159" class="field">CurrencyCode</text><text x="172" y="159" class="type">char(3)</text><text x="277" y="159" text-anchor="end" class="key"></text>
+</g>
+<g transform="translate(460,165)">
+<rect width="294" height="162" rx="14" fill="#fff" stroke="#c7d3dd"/>
+<path d="M14 1 H280 Q293 1 293 14 V48 H1 V14 Q1 1 14 1" fill="#e2f3ee"/>
+<text x="17" y="31" class="card" fill="#185d52">Product</text>
+<text x="17" y="75" class="field">ProductID</text><text x="172" y="75" class="type">int</text><text x="277" y="75" text-anchor="end" class="key">PK</text><path d="M16 84 H278" stroke="#edf1f5"/>
+<text x="17" y="103" class="field">TenantID</text><text x="172" y="103" class="type">int</text><text x="277" y="103" text-anchor="end" class="key">FK</text><path d="M16 112 H278" stroke="#edf1f5"/>
+<text x="17" y="131" class="field">Name</text><text x="172" y="131" class="type">varchar</text><text x="277" y="131" text-anchor="end" class="key"></text>
+</g>
+<g transform="translate(860,165)">
+<rect width="294" height="246" rx="14" fill="#fff" stroke="#c7d3dd"/>
+<path d="M14 1 H280 Q293 1 293 14 V48 H1 V14 Q1 1 14 1" fill="#e2f3ee"/>
+<text x="17" y="31" class="card" fill="#185d52">ProductVariant</text>
+<text x="17" y="75" class="field">ProductVariantID</text><text x="172" y="75" class="type">int</text><text x="277" y="75" text-anchor="end" class="key">PK</text><path d="M16 84 H278" stroke="#edf1f5"/>
+<text x="17" y="103" class="field">TenantID</text><text x="172" y="103" class="type">int</text><text x="277" y="103" text-anchor="end" class="key">FK</text><path d="M16 112 H278" stroke="#edf1f5"/>
+<text x="17" y="131" class="field">ProductID</text><text x="172" y="131" class="type">int</text><text x="277" y="131" text-anchor="end" class="key">FK</text><path d="M16 140 H278" stroke="#edf1f5"/>
+<text x="17" y="159" class="field">Name</text><text x="172" y="159" class="type">varchar</text><text x="277" y="159" text-anchor="end" class="key"></text><path d="M16 168 H278" stroke="#edf1f5"/>
+<text x="17" y="187" class="field">SKU</text><text x="172" y="187" class="type">varchar</text><text x="277" y="187" text-anchor="end" class="key"></text><path d="M16 196 H278" stroke="#edf1f5"/>
+<text x="17" y="215" class="field">UnitPrice</text><text x="172" y="215" class="type">numeric</text><text x="277" y="215" text-anchor="end" class="key"></text>
+</g>
+<g transform="translate(1240,165)">
+<rect width="294" height="190" rx="14" fill="#fff" stroke="#c7d3dd"/>
+<path d="M14 1 H280 Q293 1 293 14 V48 H1 V14 Q1 1 14 1" fill="#e2f3ee"/>
+<text x="17" y="31" class="card" fill="#185d52">Inventory</text>
+<text x="17" y="75" class="field">ProductVariantID</text><text x="172" y="75" class="type">int</text><text x="277" y="75" text-anchor="end" class="key">PK, FK</text><path d="M16 84 H278" stroke="#edf1f5"/>
+<text x="17" y="103" class="field">TenantID</text><text x="172" y="103" class="type">int</text><text x="277" y="103" text-anchor="end" class="key">FK</text><path d="M16 112 H278" stroke="#edf1f5"/>
+<text x="17" y="131" class="field">QuantityOnHand</text><text x="172" y="131" class="type">int</text><text x="277" y="131" text-anchor="end" class="key"></text><path d="M16 140 H278" stroke="#edf1f5"/>
+<text x="17" y="159" class="field">QuantityReserved</text><text x="172" y="159" class="type">int</text><text x="277" y="159" text-anchor="end" class="key"></text>
+</g>
+<g transform="translate(64,475)">
+<rect width="294" height="134" rx="14" fill="#fff" stroke="#c7d3dd"/>
+<path d="M14 1 H280 Q293 1 293 14 V48 H1 V14 Q1 1 14 1" fill="#e9effb"/>
+<text x="17" y="31" class="card" fill="#304f82">TenantMembership</text>
+<text x="17" y="75" class="field">UserID</text><text x="172" y="75" class="type">int</text><text x="277" y="75" text-anchor="end" class="key">PK, FK</text><path d="M16 84 H278" stroke="#edf1f5"/>
+<text x="17" y="103" class="field">TenantID</text><text x="172" y="103" class="type">int</text><text x="277" y="103" text-anchor="end" class="key">PK, FK</text>
+</g>
+<g transform="translate(460,475)">
+<rect width="294" height="302" rx="14" fill="#fff" stroke="#c7d3dd"/>
+<path d="M14 1 H280 Q293 1 293 14 V48 H1 V14 Q1 1 14 1" fill="#f6ecdf"/>
+<text x="17" y="31" class="card" fill="#814414">Order</text>
+<text x="17" y="75" class="field">OrderID</text><text x="172" y="75" class="type">int</text><text x="277" y="75" text-anchor="end" class="key">PK</text><path d="M16 84 H278" stroke="#edf1f5"/>
+<text x="17" y="103" class="field">TenantID</text><text x="172" y="103" class="type">int</text><text x="277" y="103" text-anchor="end" class="key">FK</text><path d="M16 112 H278" stroke="#edf1f5"/>
+<text x="17" y="131" class="field">CustomerUserID</text><text x="172" y="131" class="type">int</text><text x="277" y="131" text-anchor="end" class="key">FK</text><path d="M16 140 H278" stroke="#edf1f5"/>
+<text x="17" y="159" class="field">Status</text><text x="172" y="159" class="type">varchar</text><text x="277" y="159" text-anchor="end" class="key"></text><path d="M16 168 H278" stroke="#edf1f5"/>
+<text x="17" y="187" class="field">CreatedAt</text><text x="172" y="187" class="type">timestamptz</text><text x="277" y="187" text-anchor="end" class="key"></text><path d="M16 196 H278" stroke="#edf1f5"/>
+<text x="17" y="215" class="field">CurrencyCode</text><text x="172" y="215" class="type">char(3)</text><text x="277" y="215" text-anchor="end" class="key"></text><path d="M16 224 H278" stroke="#edf1f5"/>
+<text x="17" y="243" class="field">ShippingFee</text><text x="172" y="243" class="type">numeric</text><text x="277" y="243" text-anchor="end" class="key"></text><path d="M16 252 H278" stroke="#edf1f5"/>
+<text x="17" y="271" class="field">ShippingAddress</text><text x="172" y="271" class="type">text</text><text x="277" y="271" text-anchor="end" class="key"></text>
+</g>
+<g transform="translate(860,475)">
+<rect width="294" height="274" rx="14" fill="#fff" stroke="#c7d3dd"/>
+<path d="M14 1 H280 Q293 1 293 14 V48 H1 V14 Q1 1 14 1" fill="#f6ecdf"/>
+<text x="17" y="31" class="card" fill="#814414">OrderItem</text>
+<text x="17" y="75" class="field">OrderItemID</text><text x="172" y="75" class="type">int</text><text x="277" y="75" text-anchor="end" class="key">PK</text><path d="M16 84 H278" stroke="#edf1f5"/>
+<text x="17" y="103" class="field">TenantID</text><text x="172" y="103" class="type">int</text><text x="277" y="103" text-anchor="end" class="key">FK</text><path d="M16 112 H278" stroke="#edf1f5"/>
+<text x="17" y="131" class="field">OrderID</text><text x="172" y="131" class="type">int</text><text x="277" y="131" text-anchor="end" class="key">FK</text><path d="M16 140 H278" stroke="#edf1f5"/>
+<text x="17" y="159" class="field">ProductVariantID</text><text x="172" y="159" class="type">int</text><text x="277" y="159" text-anchor="end" class="key">FK</text><path d="M16 168 H278" stroke="#edf1f5"/>
+<text x="17" y="187" class="field">Quantity</text><text x="172" y="187" class="type">int</text><text x="277" y="187" text-anchor="end" class="key"></text><path d="M16 196 H278" stroke="#edf1f5"/>
+<text x="17" y="215" class="field">ItemName</text><text x="172" y="215" class="type">varchar</text><text x="277" y="215" text-anchor="end" class="key"></text><path d="M16 224 H278" stroke="#edf1f5"/>
+<text x="17" y="243" class="field">UnitPrice</text><text x="172" y="243" class="type">numeric</text><text x="277" y="243" text-anchor="end" class="key"></text>
+</g>
+<g transform="translate(64,835)">
+<rect width="294" height="162" rx="14" fill="#fff" stroke="#c7d3dd"/>
+<path d="M14 1 H280 Q293 1 293 14 V48 H1 V14 Q1 1 14 1" fill="#e9effb"/>
+<text x="17" y="31" class="card" fill="#304f82">User</text>
+<text x="17" y="75" class="field">UserID</text><text x="172" y="75" class="type">int</text><text x="277" y="75" text-anchor="end" class="key">PK</text><path d="M16 84 H278" stroke="#edf1f5"/>
+<text x="17" y="103" class="field">Email</text><text x="172" y="103" class="type">varchar</text><text x="277" y="103" text-anchor="end" class="key">UNIQUE</text><path d="M16 112 H278" stroke="#edf1f5"/>
+<text x="17" y="131" class="field">DisplayName</text><text x="172" y="131" class="type">varchar</text><text x="277" y="131" text-anchor="end" class="key"></text>
+</g>
+<g transform="translate(460,835)">
+<rect width="294" height="246" rx="14" fill="#fff" stroke="#c7d3dd"/>
+<path d="M14 1 H280 Q293 1 293 14 V48 H1 V14 Q1 1 14 1" fill="#f6ecdf"/>
+<text x="17" y="31" class="card" fill="#814414">PaymentAttempt</text>
+<text x="17" y="75" class="field">PaymentAttemptID</text><text x="172" y="75" class="type">int</text><text x="277" y="75" text-anchor="end" class="key">PK</text><path d="M16 84 H278" stroke="#edf1f5"/>
+<text x="17" y="103" class="field">TenantID</text><text x="172" y="103" class="type">int</text><text x="277" y="103" text-anchor="end" class="key">FK</text><path d="M16 112 H278" stroke="#edf1f5"/>
+<text x="17" y="131" class="field">OrderID</text><text x="172" y="131" class="type">int</text><text x="277" y="131" text-anchor="end" class="key">FK</text><path d="M16 140 H278" stroke="#edf1f5"/>
+<text x="17" y="159" class="field">Status</text><text x="172" y="159" class="type">varchar</text><text x="277" y="159" text-anchor="end" class="key"></text><path d="M16 168 H278" stroke="#edf1f5"/>
+<text x="17" y="187" class="field">Amount</text><text x="172" y="187" class="type">numeric</text><text x="277" y="187" text-anchor="end" class="key"></text><path d="M16 196 H278" stroke="#edf1f5"/>
+<text x="17" y="215" class="field">CreatedAt</text><text x="172" y="215" class="type">timestamptz</text><text x="277" y="215" text-anchor="end" class="key"></text>
+</g>
+<g transform="translate(860,835)">
+<rect width="294" height="190" rx="14" fill="#fff" stroke="#c7d3dd"/>
+<path d="M14 1 H280 Q293 1 293 14 V48 H1 V14 Q1 1 14 1" fill="#f6ecdf"/>
+<text x="17" y="31" class="card" fill="#814414">StockReservation</text>
+<text x="17" y="75" class="field">OrderItemID</text><text x="172" y="75" class="type">int</text><text x="277" y="75" text-anchor="end" class="key">PK, FK</text><path d="M16 84 H278" stroke="#edf1f5"/>
+<text x="17" y="103" class="field">TenantID</text><text x="172" y="103" class="type">int</text><text x="277" y="103" text-anchor="end" class="key">FK</text><path d="M16 112 H278" stroke="#edf1f5"/>
+<text x="17" y="131" class="field">ExpiresAt</text><text x="172" y="131" class="type">timestamptz</text><text x="277" y="131" text-anchor="end" class="key"></text><path d="M16 140 H278" stroke="#edf1f5"/>
+<text x="17" y="159" class="field">Status</text><text x="172" y="159" class="type">varchar</text><text x="277" y="159" text-anchor="end" class="key"></text>
+</g>
+<g transform="translate(1240,475)"><rect width="294" height="101" rx="12" fill="#fff" stroke="#c7d3dd"/><text x="16" y="30" class="caps" style="fill:#186759">01</text><text x="50" y="30" class="note-title">Store isolation</text><text x="16" y="57" class="note">Teal links use TenantID plus the</text><text x="16" y="77" class="note">parent ID. Both must match.</text></g>
+<g transform="translate(1240,593)"><rect width="294" height="101" rx="12" fill="#fff" stroke="#c7d3dd"/><text x="16" y="30" class="caps" style="fill:#186759">02</text><text x="50" y="30" class="note-title">Store-local SKUs</text><text x="16" y="57" class="note">TenantID + SKU is unique.</text><text x="16" y="77" class="note">Another store may reuse a SKU.</text></g>
+<g transform="translate(1240,711)"><rect width="294" height="101" rx="12" fill="#fff" stroke="#c7d3dd"/><text x="16" y="30" class="caps" style="fill:#186759">03</text><text x="50" y="30" class="note-title">Checkout snapshots</text><text x="16" y="57" class="note">Orders keep currency and delivery</text><text x="16" y="77" class="note">details. Items keep name and price.</text></g>
+<g transform="translate(1240,829)"><rect width="294" height="101" rx="12" fill="#fff" stroke="#c7d3dd"/><text x="16" y="30" class="caps" style="fill:#186759">04</text><text x="50" y="30" class="note-title">Stock availability</text><text x="16" y="57" class="note">Available = on hand − reserved.</text><text x="16" y="77" class="note">Reserved stays between 0 and on hand.</text></g>
+<g transform="translate(1240,947)"><rect width="294" height="101" rx="12" fill="#fff" stroke="#c7d3dd"/><text x="16" y="30" class="caps" style="fill:#186759">05</text><text x="50" y="30" class="note-title">Carts and payments</text><text x="16" y="57" class="note">Redis holds carts before checkout.</text><text x="16" y="77" class="note">Payment attempts are simulated.</text></g>
+<text x="64" y="1112" class="sub" style="font-size:14px">The editable DBML includes every key and relationship shown here.</text>
+</svg>

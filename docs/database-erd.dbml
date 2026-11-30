@@ -1,0 +1,126 @@
+Project multi_tenant_commerce {
+  database_type: 'PostgreSQL'
+  Note: 'MVP domain design. Carts live in Redis. This is design documentation for EF Core mappings.'
+}
+
+Table tenants {
+  tenant_id int [not null, pk]
+  name varchar [not null]
+  slug varchar [not null, unique]
+  currency_code char(3) [not null]
+}
+
+Table products {
+  product_id int [not null, pk]
+  tenant_id int [not null]
+  name varchar [not null]
+
+  indexes {
+    (tenant_id, product_id) [unique]
+  }
+}
+
+Table product_variants {
+  product_variant_id int [not null, pk]
+  tenant_id int [not null]
+  product_id int [not null]
+  name varchar [not null]
+  sku varchar [not null]
+  unit_price numeric [not null]
+
+  indexes {
+    (tenant_id, sku) [unique]
+    (tenant_id, product_variant_id) [unique]
+  }
+}
+
+Table inventory {
+  product_variant_id int [not null, pk]
+  tenant_id int [not null]
+  quantity_on_hand int [not null]
+  quantity_reserved int [not null]
+
+  Note: 'Available stock = QuantityOnHand - QuantityReserved. Require 0 <= QuantityReserved <= QuantityOnHand.'
+}
+
+Table tenant_memberships {
+  user_id int [not null]
+  tenant_id int [not null]
+
+  indexes {
+    (user_id, tenant_id) [pk]
+  }
+}
+
+Table orders {
+  order_id int [not null, pk]
+  tenant_id int [not null]
+  customer_user_id int [not null]
+  status varchar [not null]
+  created_at timestamptz [not null]
+  currency_code char(3) [not null]
+  shipping_fee numeric [not null]
+  shipping_address text [not null]
+
+  indexes {
+    (tenant_id, order_id) [unique]
+  }
+
+  Note: 'Currency and shipping details are checkout snapshots. States: AwaitingPayment, Paid, Shipped, Delivered, Cancelled.'
+}
+
+Table order_items {
+  order_item_id int [not null, pk]
+  tenant_id int [not null]
+  order_id int [not null]
+  product_variant_id int [not null]
+  quantity int [not null]
+  item_name varchar [not null]
+  unit_price numeric [not null]
+
+  indexes {
+    (tenant_id, order_item_id) [unique]
+  }
+
+  Note: 'Name and unit price are checkout snapshots. Quantity must be positive.'
+}
+
+Table users {
+  user_id int [not null, pk]
+  email varchar [not null, unique]
+  display_name varchar [not null]
+
+  Note: 'Application-level account. Authentication implementation fields are designed separately.'
+}
+
+Table payment_attempts {
+  payment_attempt_id int [not null, pk]
+  tenant_id int [not null]
+  order_id int [not null]
+  status varchar [not null]
+  amount numeric [not null]
+  created_at timestamptz [not null]
+
+  Note: 'Simulated payments. The amount is expressed in the order currency. One order can have multiple attempts.'
+}
+
+Table stock_reservations {
+  order_item_id int [not null, pk]
+  tenant_id int [not null]
+  expires_at timestamptz [not null]
+  status varchar [not null]
+
+  Note: 'Quantity comes from the order item. States: Active, Consumed, Released.'
+}
+
+Ref: products.tenant_id > tenants.tenant_id
+Ref: product_variants.(tenant_id, product_id) > products.(tenant_id, product_id)
+Ref: product_variants.(tenant_id, product_variant_id) - inventory.(tenant_id, product_variant_id)
+Ref: tenant_memberships.tenant_id > tenants.tenant_id
+Ref: tenant_memberships.user_id > users.user_id
+Ref: orders.tenant_id > tenants.tenant_id
+Ref: orders.customer_user_id > users.user_id
+Ref: order_items.(tenant_id, order_id) > orders.(tenant_id, order_id)
+Ref: order_items.(tenant_id, product_variant_id) > product_variants.(tenant_id, product_variant_id)
+Ref: payment_attempts.(tenant_id, order_id) > orders.(tenant_id, order_id)
+Ref: order_items.(tenant_id, order_item_id) - stock_reservations.(tenant_id, order_item_id)
