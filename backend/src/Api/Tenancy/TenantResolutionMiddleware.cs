@@ -13,10 +13,7 @@ internal sealed class TenantResolutionMiddleware
         _logger = logger;
     }
 
-    public async Task InvokeAsync(
-        HttpContext context,
-        ITenantLookup tenantLookup,
-        TenantContext tenantContext)
+    public async Task InvokeAsync(HttpContext context, ITenantLookup tenantLookup, TenantContext tenantContext)
     {
         var storeSlug = context.Request.RouteValues["storeSlug"] as string;
 
@@ -28,8 +25,7 @@ internal sealed class TenantResolutionMiddleware
 
         _logger.LogDebug("Read store slug {StoreSlug} from the request route", storeSlug);
 
-        var tenantId = await tenantLookup.FindActiveTenantIdBySlugAsync(
-            storeSlug, context.RequestAborted);
+        var tenantId = await tenantLookup.FindActiveTenantIdBySlugAsync(storeSlug, context.RequestAborted);
 
         if (tenantId is null)
         {
