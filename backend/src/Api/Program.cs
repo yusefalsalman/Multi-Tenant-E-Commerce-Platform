@@ -1,4 +1,6 @@
 using Microsoft.OpenApi;
+using MultiTenantCommerce.Api.Tenancy;
+using MultiTenantCommerce.Application.Tenancy;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,11 +19,24 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-var app = builder.Build();
+builder.Services.AddScoped<TenantContext>();
+builder.Services.AddScoped<ICurrentTenant>(services => services.GetRequiredService<TenantContext>());
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<ITenantLookup, DevelopmentTenantLookup>();
+}
 
 // Configure the HTTP request pipeline.
+var app = builder.Build();
 
 app.UseHttpsRedirection();
+app.UseRouting();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseMiddleware<TenantResolutionMiddleware>();
+}
 
 app.UseAuthorization();
 
