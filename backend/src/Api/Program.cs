@@ -22,21 +22,10 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddScoped<TenantContext>();
 builder.Services.AddScoped<ICurrentTenant>(services => services.GetRequiredService<TenantContext>());
 
-if (builder.Environment.IsDevelopment())
-{
-    builder.Services.AddSingleton<ITenantLookup, DevelopmentTenantLookup>();
-}
-
 // Configure the HTTP request pipeline.
 var app = builder.Build();
 
 app.UseHttpsRedirection();
-app.UseRouting();
-
-if (app.Environment.IsDevelopment())
-{
-    app.UseMiddleware<TenantResolutionMiddleware>();
-}
 
 app.UseAuthorization();
 
