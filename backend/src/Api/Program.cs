@@ -1,6 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using MultiTenantCommerce.Api.Tenancy;
 using MultiTenantCommerce.Application.Tenancy;
+using MultiTenantCommerce.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,10 +24,22 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddScoped<TenantContext>();
 builder.Services.AddScoped<ICurrentTenant>(services => services.GetRequiredService<TenantContext>());
 
+var connectionString = builder.Configuration.GetConnectionString("Commerce")
+    ?? throw new InvalidOperationException(
+        "Connection string 'Commerce' is missing.");
+
+builder.Services.AddDbContext<CommerceDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+builder.Services.AddScoped<ITenantLookup, PostgresTenantLookup>();
+
 // Configure the HTTP request pipeline.
 var app = builder.Build();
 
 app.UseHttpsRedirection();
+
+app.UseRouting();
+app.UseMiddleware<TenantResolutionMiddleware>();
 
 app.UseAuthorization();
 
