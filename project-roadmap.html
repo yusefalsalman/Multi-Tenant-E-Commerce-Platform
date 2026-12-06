@@ -321,6 +321,12 @@
       progressLabel.textContent = checked + " / " + total + " tasks";
     }
 
+    const activePhaseIndex = phases.findIndex(({ id, tasks }) =>
+      tasks.some((_, taskIndex) => !completed.has(id + "-" + (taskIndex + 1)))
+    );
+    const linkedPhaseIndex = phases.findIndex(({ id }) => location.hash === "#" + id);
+    const initialPhaseIndex = linkedPhaseIndex >= 0 ? linkedPhaseIndex : activePhaseIndex;
+
     phases.forEach(({ id, name, goal, tasks }, index) => {
       const phaseNumber = String(index + 1).padStart(2, "0");
       const link = create("a");
@@ -332,7 +338,7 @@
 
       const details = create("details");
       details.id = id;
-      details.open = index === 0;
+      details.open = index === initialPhaseIndex;
       const summary = create("summary");
       const number = create("span", "phase-number", phaseNumber);
       number.setAttribute("aria-label", "Phase " + (index + 1));
