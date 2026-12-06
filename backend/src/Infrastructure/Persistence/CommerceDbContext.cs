@@ -1,18 +1,77 @@
 using Microsoft.EntityFrameworkCore;
+using MultiTenantCommerce.Application.Tenancy;
+using MultiTenantCommerce.Domain.Catalog;
 using MultiTenantCommerce.Domain.Tenancy;
+using CatalogInventory = MultiTenantCommerce.Domain.Catalog.Inventory;
 
 namespace MultiTenantCommerce.Infrastructure.Persistence;
 
 public sealed class CommerceDbContext : DbContext
 {
-    public CommerceDbContext(DbContextOptions<CommerceDbContext> options) : base(options)
+    private readonly ICurrentTenant _currentTenant;
+
+    public CommerceDbContext(DbContextOptions<CommerceDbContext> options, ICurrentTenant currentTenant) : base(options)
     {
+        _currentTenant = currentTenant;
     }
 
+    private int? CurrentTenantId => _currentTenant.TenantId;
+
     public DbSet<Tenant> Tenants => Set<Tenant>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+    public DbSet<Inventory> Inventory => Set<Inventory>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfiguration(new TenantConfiguration());
+        modelBuilder.ApplyConfiguration(new ProductConfiguration());
+        modelBuilder.ApplyConfiguration(new ProductVariantConfiguration());
+        modelBuilder.ApplyConfiguration(new InventoryConfiguration());
+
+        modelBuilder.Entity<Product>()
+            .HasQueryFilter(product => product.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ProductVariant>()
+            .HasQueryFilter(variant => variant.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Inventory>()
+            .HasQueryFilter(stock => stock.TenantId == CurrentTenantId);
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        EnsureCatalogWritesBelongToTenant();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        EnsureCatalogWritesBelongToTenant();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void EnsureCatalogWritesBelongToTenant()
+    {
+        var currentTenantId = CurrentTenantId;
+        const string tenantIdProperty = nameof(Product.TenantId);
+
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.Entity is not (Product or ProductVariant or CatalogInventory) ||
+                entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted))
+            {
+                continue;
+            }
+
+            var tenantId = entry.CurrentValues.GetValue<int>(tenantIdProperty);
+
+            if (currentTenantId is null ||
+                tenantId != currentTenantId ||
+                (entry.State != EntityState.Added &&
+                 entry.OriginalValues.GetValue<int>(tenantIdProperty) != currentTenantId))
+            {
+                throw new InvalidOperationException(
+                    "Catalog writes require ownership by the current store.");
+            }
+        }
     }
 }

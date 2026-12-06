@@ -32,6 +32,7 @@ builder.Services.AddDbContext<CommerceDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 builder.Services.AddScoped<ITenantLookup, PostgresTenantLookup>();
+builder.Services.AddScoped<IStoreReader, PostgresStoreReader>();
 
 // Configure the HTTP request pipeline.
 var app = builder.Build();
