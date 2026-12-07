@@ -35,7 +35,7 @@ dotnet run --project backend/src/Api/MultiTenantCommerce.Api.csproj --launch-pro
 ```
 
 - [Health check](http://localhost:5254/health) should show `Healthy`. It checks that the API can respond.
-- [Swagger UI](http://localhost:5254/swagger) is available in Development. Try `GET /WeatherForecast` for a sample `200 OK` response.
+- [Swagger UI](http://localhost:5254/swagger) is available in Development. After you seed a store, use `GET /api/stores/{storeSlug}` to check its public details.
 
 ### 3. Build and start the frontend
 
