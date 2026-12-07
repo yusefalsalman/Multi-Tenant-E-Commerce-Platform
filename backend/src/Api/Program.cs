@@ -28,8 +28,11 @@ var connectionString = builder.Configuration.GetConnectionString("Commerce")
     ?? throw new InvalidOperationException(
         "Connection string 'Commerce' is missing.");
 
-builder.Services.AddDbContext<CommerceDbContext>(options =>
-    options.UseNpgsql(connectionString));
+builder.Services.AddScoped<InventoryAuditInterceptor>();
+
+builder.Services.AddDbContext<CommerceDbContext>((services, options) =>
+    options.UseNpgsql(connectionString)
+        .AddInterceptors(services.GetRequiredService<InventoryAuditInterceptor>()));
 
 builder.Services.AddScoped<ITenantLookup, PostgresTenantLookup>();
 builder.Services.AddScoped<IStoreReader, PostgresStoreReader>();

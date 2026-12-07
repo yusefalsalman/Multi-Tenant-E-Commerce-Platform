@@ -24,4 +24,8 @@ public sealed class Inventory
     public int ProductVariantId { get; private set; }
     public int QuantityOnHand { get; private set; }
     public int QuantityReserved { get; private set; }
+    public DateTimeOffset CreatedAt { get; private set; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
+    public int? CreatedBy { get; private set; }
+    public int? UpdatedBy { get; private set; }
 }

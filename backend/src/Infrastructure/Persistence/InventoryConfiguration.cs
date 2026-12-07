@@ -19,8 +19,16 @@ internal sealed class InventoryConfiguration : IEntityTypeConfiguration<Inventor
             .HasColumnName("tenant_id")
             .IsConcurrencyToken();
 
+        builder.Property<uint>("Version")
+            .HasColumnName("xmin")
+            .IsRowVersion();
+
         builder.Property(stock => stock.QuantityOnHand).HasColumnName("quantity_on_hand");
         builder.Property(stock => stock.QuantityReserved).HasColumnName("quantity_reserved");
+        builder.Property(stock => stock.CreatedAt).HasColumnName("created_at");
+        builder.Property(stock => stock.UpdatedAt).HasColumnName("updated_at");
+        builder.Property(stock => stock.CreatedBy).HasColumnName("created_by");
+        builder.Property(stock => stock.UpdatedBy).HasColumnName("updated_by");
 
         builder.HasOne<ProductVariant>()
             .WithOne()
