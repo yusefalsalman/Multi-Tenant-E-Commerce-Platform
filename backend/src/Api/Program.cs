@@ -1,7 +1,13 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using MultiTenantCommerce.Api.Auth;
 using MultiTenantCommerce.Api.Tenancy;
+using MultiTenantCommerce.Application.Accounts;
 using MultiTenantCommerce.Application.Tenancy;
+using MultiTenantCommerce.Infrastructure.Identity;
 using MultiTenantCommerce.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,6 +40,51 @@ builder.Services.AddDbContext<CommerceDbContext>((services, options) =>
     options.UseNpgsql(connectionString)
         .AddInterceptors(services.GetRequiredService<InventoryAuditInterceptor>()));
 
+var jwtIssuer = builder.Configuration["Jwt:Issuer"]
+    ?? throw new InvalidOperationException("JWT issuer is missing.");
+var jwtAudience = builder.Configuration["Jwt:Audience"]
+    ?? throw new InvalidOperationException("JWT audience is missing.");
+var encodedSigningKey = builder.Configuration["Jwt:SigningKey"]
+    ?? throw new InvalidOperationException("JWT signing key is missing. Set Jwt:SigningKey in configuration.");
+var signingKeyBytes = Convert.FromBase64String(encodedSigningKey);
+if (signingKeyBytes.Length < 32)
+{
+    throw new InvalidOperationException("JWT signing key must encode at least 32 bytes.");
+}
+
+var signingKey = new SymmetricSecurityKey(signingKeyBytes);
+builder.Services.AddSingleton(new JwtAccessTokenIssuer(jwtIssuer, jwtAudience, signingKey));
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = signingKey,
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+builder.Services
+    .AddIdentityCore<ApplicationUser>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+    })
+    .AddSignInManager()
+    .AddEntityFrameworkStores<CommerceDbContext>();
+
+builder.Services.AddScoped<IAccountRegistration, IdentityAccountRegistration>();
+builder.Services.AddScoped<IAccountSignIn, IdentityAccountSignIn>();
+builder.Services.AddScoped<IRefreshSessionService, PostgresRefreshSessionService>();
+
 builder.Services.AddScoped<ITenantLookup, PostgresTenantLookup>();
 builder.Services.AddScoped<IStoreReader, PostgresStoreReader>();
 
@@ -45,6 +96,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 app.UseMiddleware<TenantResolutionMiddleware>();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

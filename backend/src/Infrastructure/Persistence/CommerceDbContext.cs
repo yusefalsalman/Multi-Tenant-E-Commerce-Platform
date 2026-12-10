@@ -1,12 +1,15 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MultiTenantCommerce.Application.Tenancy;
 using MultiTenantCommerce.Domain.Catalog;
 using MultiTenantCommerce.Domain.Tenancy;
+using MultiTenantCommerce.Infrastructure.Identity;
 using CatalogInventory = MultiTenantCommerce.Domain.Catalog.Inventory;
 
 namespace MultiTenantCommerce.Infrastructure.Persistence;
 
-public sealed class CommerceDbContext : DbContext
+public sealed class CommerceDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>
 {
     private readonly ICurrentTenant _currentTenant;
 
@@ -21,20 +24,21 @@ public sealed class CommerceDbContext : DbContext
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<Inventory> Inventory => Set<Inventory>();
+    internal DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfiguration(new ApplicationUserConfiguration());
+        modelBuilder.ApplyConfiguration(new RefreshTokenConfiguration());
         modelBuilder.ApplyConfiguration(new TenantConfiguration());
         modelBuilder.ApplyConfiguration(new ProductConfiguration());
         modelBuilder.ApplyConfiguration(new ProductVariantConfiguration());
         modelBuilder.ApplyConfiguration(new InventoryConfiguration());
 
-        modelBuilder.Entity<Product>()
-            .HasQueryFilter(product => product.TenantId == CurrentTenantId);
-        modelBuilder.Entity<ProductVariant>()
-            .HasQueryFilter(variant => variant.TenantId == CurrentTenantId);
-        modelBuilder.Entity<Inventory>()
-            .HasQueryFilter(stock => stock.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Product>().HasQueryFilter(product => product.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ProductVariant>().HasQueryFilter(variant => variant.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Inventory>().HasQueryFilter(stock => stock.TenantId == CurrentTenantId);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

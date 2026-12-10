@@ -181,8 +181,8 @@
         id: "auth", name: "Auth & tenant management",
         goal: "Authenticate users and allow each role to act only within its permitted scope.",
         tasks: [
-          ["Implement account flows", "Build registration or provisioning, password hashing, and sign-in for the agreed account model."],
-          ["Add JWT and refresh sessions", "Set access token lifetime and implement refresh storage, rotation, expiry, revocation, and logout. Decide how browser token handling fits the hosting setup."],
+          ["Implement account flows", "Built registration and sign-in with ASP.NET Core Identity. Verified password hashing in PostgreSQL, successful login, invalid credentials, and account lockout."],
+          ["Add JWT and refresh sessions", "Implemented 15-minute JWTs and seven-day refresh sessions with hashed tokens in PostgreSQL and a Secure, HttpOnly, SameSite=Lax cookie. Verified JWT validation, refresh rotation, expiry, logout, and concurrent refresh and logout. The frontend will use same-site API requests."],
           ["Enforce roles and memberships", "Add SuperAdmin, Vendor, and Customer policies, check store membership, and define when membership changes take effect for existing sessions."],
           ["Build platform tenant workflows", "Create or disable stores and assign vendor access through explicit platform operations. Audit sensitive changes."],
           ["Add the MediatR pipeline behaviors", "Use FluentValidation, structured logging, and consistent API errors. Correlate requests in Serilog and redact credentials."],
@@ -275,7 +275,8 @@
     };
     const verifiedTasks = [
       "setup-1", "setup-2", "setup-3", "setup-4", "setup-5", "setup-6", "setup-7", "setup-8",
-      "tenancy-1", "tenancy-2", "tenancy-3", "tenancy-4", "tenancy-5", "tenancy-6", "tenancy-7"
+      "tenancy-1", "tenancy-2", "tenancy-3", "tenancy-4", "tenancy-5", "tenancy-6", "tenancy-7",
+      "auth-1", "auth-2"
     ];
     let completed = new Set(verifiedTasks);
     try {
