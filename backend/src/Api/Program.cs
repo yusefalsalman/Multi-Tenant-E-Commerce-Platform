@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using MultiTenantCommerce.Api.Auth;
+using MultiTenantCommerce.Api.Authorization;
 using MultiTenantCommerce.Api.Tenancy;
 using MultiTenantCommerce.Application.Accounts;
 using MultiTenantCommerce.Application.Tenancy;
@@ -69,6 +71,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = signingKey,
             ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
             ValidateLifetime = true,
+            RoleClaimType = "role",
             ClockSkew = TimeSpan.Zero
         };
     });
@@ -78,15 +81,32 @@ builder.Services
     {
         options.User.RequireUniqueEmail = true;
     })
+    .AddRoles<IdentityRole<int>>()
     .AddSignInManager()
     .AddEntityFrameworkStores<CommerceDbContext>();
 
 builder.Services.AddScoped<IAccountRegistration, IdentityAccountRegistration>();
 builder.Services.AddScoped<IAccountSignIn, IdentityAccountSignIn>();
 builder.Services.AddScoped<IRefreshSessionService, PostgresRefreshSessionService>();
+builder.Services.AddScoped<IUserRoleReader, PostgresUserRoleReader>();
 
 builder.Services.AddScoped<ITenantLookup, PostgresTenantLookup>();
 builder.Services.AddScoped<IStoreReader, PostgresStoreReader>();
+builder.Services.AddScoped<ITenantMembershipReader, PostgresTenantMembershipReader>();
+builder.Services.AddScoped<IAuthorizationHandler, VendorStoreAccessHandler>();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(VendorStoreRequirement.PolicyName, policy =>
+        policy.RequireAuthenticatedUser()
+            .AddRequirements(new VendorStoreRequirement()));
+
+    options.AddPolicy(AuthorizationPolicies.Customer, policy =>
+        policy.RequireRole(PlatformRoles.Customer));
+
+    options.AddPolicy(AuthorizationPolicies.SuperAdmin, policy =>
+        policy.RequireRole(PlatformRoles.SuperAdmin));
+});
 
 // Configure the HTTP request pipeline.
 var app = builder.Build();

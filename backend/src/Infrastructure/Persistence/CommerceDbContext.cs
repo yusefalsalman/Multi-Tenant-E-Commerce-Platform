@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using MultiTenantCommerce.Application.Accounts;
 using MultiTenantCommerce.Application.Tenancy;
 using MultiTenantCommerce.Domain.Catalog;
 using MultiTenantCommerce.Domain.Tenancy;
@@ -25,6 +26,7 @@ public sealed class CommerceDbContext : IdentityDbContext<ApplicationUser, Ident
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<Inventory> Inventory => Set<Inventory>();
     internal DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    internal DbSet<TenantMembership> TenantMemberships => Set<TenantMembership>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -32,9 +34,26 @@ public sealed class CommerceDbContext : IdentityDbContext<ApplicationUser, Ident
         modelBuilder.ApplyConfiguration(new ApplicationUserConfiguration());
         modelBuilder.ApplyConfiguration(new RefreshTokenConfiguration());
         modelBuilder.ApplyConfiguration(new TenantConfiguration());
+        modelBuilder.ApplyConfiguration(new TenantMembershipConfiguration());
         modelBuilder.ApplyConfiguration(new ProductConfiguration());
         modelBuilder.ApplyConfiguration(new ProductVariantConfiguration());
         modelBuilder.ApplyConfiguration(new InventoryConfiguration());
+
+        modelBuilder.Entity<IdentityRole<int>>().HasData(
+            new IdentityRole<int>
+            {
+                Id = 1,
+                Name = PlatformRoles.Customer,
+                NormalizedName = "CUSTOMER",
+                ConcurrencyStamp = "a3c1c2e4-6f0e-4d8b-9a61-1b2f0c9d7e10"
+            },
+            new IdentityRole<int>
+            {
+                Id = 2,
+                Name = PlatformRoles.SuperAdmin,
+                NormalizedName = "SUPERADMIN",
+                ConcurrencyStamp = "5d7e9b42-2c8a-4f3e-8b17-6e4a0d2c9f31"
+            });
 
         modelBuilder.Entity<Product>().HasQueryFilter(product => product.TenantId == CurrentTenantId);
         modelBuilder.Entity<ProductVariant>().HasQueryFilter(variant => variant.TenantId == CurrentTenantId);

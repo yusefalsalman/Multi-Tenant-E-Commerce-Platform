@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MultiTenantCommerce.Api.Auth;
 using MultiTenantCommerce.Application.Accounts;
@@ -11,7 +12,8 @@ public sealed class AuthController(
     IAccountRegistration accounts,
     IAccountSignIn signIn,
     JwtAccessTokenIssuer tokens,
-    IRefreshSessionService refreshSessions) : ControllerBase
+    IRefreshSessionService refreshSessions,
+    IUserRoleReader roles) : ControllerBase
 {
     private const string RefreshCookieName = "commerce_refresh";
 
@@ -36,7 +38,8 @@ public sealed class AuthController(
 
         var refreshToken = await refreshSessions.CreateAsync(authenticatedUserId, cancellationToken);
         SetRefreshCookie(refreshToken);
-        return Ok(tokens.Issue(authenticatedUserId));
+        var userRoles = await roles.GetRolesAsync(authenticatedUserId, cancellationToken);
+        return Ok(tokens.Issue(authenticatedUserId, userRoles));
     }
 
     [HttpPost("refresh")]
@@ -55,7 +58,17 @@ public sealed class AuthController(
         }
 
         SetRefreshCookie(session.RefreshToken);
-        return Ok(tokens.Issue(session.UserId));
+        var userRoles = await roles.GetRolesAsync(session.UserId, cancellationToken);
+        return Ok(tokens.Issue(session.UserId, userRoles));
+    }
+
+    [Authorize]
+    [HttpGet("me")]
+    public ActionResult<CurrentUserResponse> Me()
+    {
+        var userId = int.Parse(User.FindFirst("sub")!.Value);
+        var userRoles = User.FindAll("role").Select(claim => claim.Value).ToArray();
+        return Ok(new CurrentUserResponse(userId, userRoles));
     }
 
     [HttpPost("logout")]
@@ -85,6 +98,8 @@ public sealed class AuthController(
         SameSite = SameSiteMode.Lax,
         Path = "/api/auth"
     };
+
+    public sealed record CurrentUserResponse(int Id, IReadOnlyList<string> Roles);
 
     public sealed record RegisterRequest(
         [Required, StringLength(100)] string DisplayName,
