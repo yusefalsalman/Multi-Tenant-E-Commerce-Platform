@@ -37,4 +37,7 @@ public sealed class Tenant
     public string Slug { get; private set; }
     public string CurrencyCode { get; private set; }
     public bool IsActive { get; private set; }
+
+    public void Activate() => IsActive = true;
+    public void Deactivate() => IsActive = false;
 }

@@ -8,6 +8,7 @@ using MultiTenantCommerce.Api.Auth;
 using MultiTenantCommerce.Api.Authorization;
 using MultiTenantCommerce.Api.Tenancy;
 using MultiTenantCommerce.Application.Accounts;
+using MultiTenantCommerce.Application.Platform;
 using MultiTenantCommerce.Application.Tenancy;
 using MultiTenantCommerce.Infrastructure.Identity;
 using MultiTenantCommerce.Infrastructure.Persistence;
@@ -89,9 +90,12 @@ builder.Services.AddScoped<IAccountRegistration, IdentityAccountRegistration>();
 builder.Services.AddScoped<IAccountSignIn, IdentityAccountSignIn>();
 builder.Services.AddScoped<IRefreshSessionService, PostgresRefreshSessionService>();
 builder.Services.AddScoped<IUserRoleReader, PostgresUserRoleReader>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 
 builder.Services.AddScoped<ITenantLookup, PostgresTenantLookup>();
 builder.Services.AddScoped<IStoreReader, PostgresStoreReader>();
+builder.Services.AddScoped<IStoreAdministration, PostgresStoreAdministration>();
 builder.Services.AddScoped<ITenantMembershipReader, PostgresTenantMembershipReader>();
 builder.Services.AddScoped<IAuthorizationHandler, VendorStoreAccessHandler>();
 

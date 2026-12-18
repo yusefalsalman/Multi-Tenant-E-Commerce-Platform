@@ -5,6 +5,7 @@ using MultiTenantCommerce.Application.Accounts;
 using MultiTenantCommerce.Application.Tenancy;
 using MultiTenantCommerce.Domain.Catalog;
 using MultiTenantCommerce.Domain.Tenancy;
+using MultiTenantCommerce.Infrastructure.Auditing;
 using MultiTenantCommerce.Infrastructure.Identity;
 using CatalogInventory = MultiTenantCommerce.Domain.Catalog.Inventory;
 
@@ -27,6 +28,7 @@ public sealed class CommerceDbContext : IdentityDbContext<ApplicationUser, Ident
     public DbSet<Inventory> Inventory => Set<Inventory>();
     internal DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     internal DbSet<TenantMembership> TenantMemberships => Set<TenantMembership>();
+    internal DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -38,6 +40,7 @@ public sealed class CommerceDbContext : IdentityDbContext<ApplicationUser, Ident
         modelBuilder.ApplyConfiguration(new ProductConfiguration());
         modelBuilder.ApplyConfiguration(new ProductVariantConfiguration());
         modelBuilder.ApplyConfiguration(new InventoryConfiguration());
+        modelBuilder.ApplyConfiguration(new AuditLogEntryConfiguration());
 
         modelBuilder.Entity<IdentityRole<int>>().HasData(
             new IdentityRole<int>

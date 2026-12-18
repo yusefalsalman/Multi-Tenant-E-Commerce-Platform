@@ -184,7 +184,7 @@
           ["Implement account flows", "Built registration and sign-in with ASP.NET Core Identity. Verified password hashing in PostgreSQL, successful login, invalid credentials, and account lockout."],
           ["Add JWT and refresh sessions", "Implemented 15-minute JWTs and seven-day refresh sessions with hashed tokens in PostgreSQL and a Secure, HttpOnly, SameSite=Lax cookie. Verified JWT validation, refresh rotation, expiry, logout, and concurrent refresh and logout. The frontend will use same-site API requests."],
           ["Enforce roles and memberships", "Added Customer and SuperAdmin Identity roles, assigned Customer at registration in the same transaction, and put roles in the JWT. Vendor access uses tenant_memberships and the VendorStoreAccess policy. Verified the Customer, SuperAdmin, and Vendor policies across both stores. Membership changes take effect on the next request because they are checked in PostgreSQL. Role changes take effect with the next access token, within 15 minutes."],
-          ["Build platform tenant workflows", "Create or disable stores and assign vendor access through explicit platform operations. Audit sensitive changes."],
+          ["Build platform tenant workflows", "Added SuperAdmin-only /api/platform/stores endpoints to create, disable, and enable stores and to assign and remove vendors by email. Platform routes skip tenant resolution with [SkipTenantResolution]. Each successful change writes an audit_log row with the actor, action, store, target user, and time in the same transaction. Verified access control, validation, duplicate handling, immediate store disable, and audit rows on real PostgreSQL."],
           ["Add the MediatR pipeline behaviors", "Use FluentValidation, structured logging, and consistent API errors. Correlate requests in Serilog and redact credentials."],
           ["Verify the auth and role matrix", "Exercise sign-in, refresh, logout, membership changes, and permitted and denied operations across both stores."]
         ]
@@ -276,7 +276,7 @@
     const verifiedTasks = [
       "setup-1", "setup-2", "setup-3", "setup-4", "setup-5", "setup-6", "setup-7", "setup-8",
       "tenancy-1", "tenancy-2", "tenancy-3", "tenancy-4", "tenancy-5", "tenancy-6", "tenancy-7",
-      "auth-1", "auth-2", "auth-3"
+      "auth-1", "auth-2", "auth-3", "auth-4"
     ];
     let completed = new Set(verifiedTasks);
     try {

@@ -15,6 +15,12 @@ internal sealed class TenantResolutionMiddleware
 
     public async Task InvokeAsync(HttpContext context, ITenantLookup tenantLookup, TenantContext tenantContext)
     {
+        if (context.GetEndpoint()?.Metadata.GetMetadata<SkipTenantResolutionAttribute>() is not null)
+        {
+            await _next(context);
+            return;
+        }
+
         var storeSlug = context.Request.RouteValues["storeSlug"] as string;
 
         if (string.IsNullOrWhiteSpace(storeSlug))
