@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -6,18 +7,29 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using MultiTenantCommerce.Api.Auth;
 using MultiTenantCommerce.Api.Authorization;
+using MultiTenantCommerce.Api.Errors;
 using MultiTenantCommerce.Api.Tenancy;
 using MultiTenantCommerce.Application.Accounts;
+using MultiTenantCommerce.Application.Behaviors;
 using MultiTenantCommerce.Application.Platform;
 using MultiTenantCommerce.Application.Tenancy;
 using MultiTenantCommerce.Infrastructure.Identity;
 using MultiTenantCommerce.Infrastructure.Persistence;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSerilog(configuration => configuration
+    .ReadFrom.Configuration(builder.Configuration)
+    .WriteTo.Console(outputTemplate:
+        "[{Timestamp:HH:mm:ss} {Level:u3}] {TraceId} {Message:lj}{NewLine}{Exception}"));
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 
 builder.Services.AddHealthChecks();
 
@@ -96,6 +108,13 @@ builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<ITenantLookup, PostgresTenantLookup>();
 builder.Services.AddScoped<IStoreReader, PostgresStoreReader>();
 builder.Services.AddScoped<IStoreAdministration, PostgresStoreAdministration>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateStoreCommand>();
+builder.Services.AddMediatR(configuration =>
+{
+    configuration.RegisterServicesFromAssemblyContaining<CreateStoreCommand>();
+    configuration.AddOpenBehavior(typeof(LoggingBehavior<,>));
+    configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
+});
 builder.Services.AddScoped<ITenantMembershipReader, PostgresTenantMembershipReader>();
 builder.Services.AddScoped<IAuthorizationHandler, VendorStoreAccessHandler>();
 
@@ -114,6 +133,10 @@ builder.Services.AddAuthorization(options =>
 
 // Configure the HTTP request pipeline.
 var app = builder.Build();
+
+app.UseSerilogRequestLogging();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 app.UseHttpsRedirection();
 

@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MultiTenantCommerce.Api.Auth;
@@ -9,8 +9,7 @@ namespace MultiTenantCommerce.Api.Controllers;
 [ApiController]
 [Route("api/auth")]
 public sealed class AuthController(
-    IAccountRegistration accounts,
-    IAccountSignIn signIn,
+    ISender sender,
     JwtAccessTokenIssuer tokens,
     IRefreshSessionService refreshSessions,
     IUserRoleReader roles) : ControllerBase
@@ -18,28 +17,29 @@ public sealed class AuthController(
     private const string RefreshCookieName = "commerce_refresh";
 
     [HttpPost("register")]
-    public async Task<ActionResult<RegisteredAccount>> Register(RegisterRequest request)
+    public async Task<ActionResult<RegisteredAccount>> Register(RegisterRequest request, CancellationToken cancellationToken)
     {
-        var result = await accounts.RegisterAsync(request.DisplayName, request.Email, request.Password);
+        var result = await sender.Send(
+            new RegisterAccountCommand(request.DisplayName, request.Email, request.Password), cancellationToken);
 
-        return result.Account is { } account ? StatusCode(StatusCodes.Status201Created, account) : BadRequest(new { errors = result.Errors });
+        return result.Account is { } account
+            ? StatusCode(StatusCodes.Status201Created, account)
+            : Problem(statusCode: StatusCodes.Status400BadRequest, detail: string.Join(" ", result.Errors));
     }
 
     [HttpPost("login")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<ActionResult<AccessTokenResponse>> Login(LoginRequest request, CancellationToken cancellationToken)
     {
-        var userId = await signIn.VerifyCredentialsAsync(request.Email, request.Password);
+        var result = await sender.Send(new LoginCommand(request.Email, request.Password), cancellationToken);
 
-        if (userId is not int authenticatedUserId)
+        if (result is null)
         {
-            return Unauthorized(new { message = "Invalid email or password." });
+            return Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Invalid email or password.");
         }
 
-        var refreshToken = await refreshSessions.CreateAsync(authenticatedUserId, cancellationToken);
-        SetRefreshCookie(refreshToken);
-        var userRoles = await roles.GetRolesAsync(authenticatedUserId, cancellationToken);
-        return Ok(tokens.Issue(authenticatedUserId, userRoles));
+        SetRefreshCookie(result.RefreshToken);
+        return Ok(tokens.Issue(result.UserId, result.Roles));
     }
 
     [HttpPost("refresh")]
@@ -101,12 +101,7 @@ public sealed class AuthController(
 
     public sealed record CurrentUserResponse(int Id, IReadOnlyList<string> Roles);
 
-    public sealed record RegisterRequest(
-        [Required, StringLength(100)] string DisplayName,
-        [Required, EmailAddress, StringLength(256)] string Email,
-        [Required, StringLength(128)] string Password);
+    public sealed record RegisterRequest(string DisplayName, string Email, string Password);
 
-    public sealed record LoginRequest(
-        [Required, EmailAddress, StringLength(256)] string Email,
-        [Required, StringLength(128)] string Password);
+    public sealed record LoginRequest(string Email, string Password);
 }
