@@ -52,6 +52,9 @@ public sealed class PostgresRefreshSessionService(CommerceDbContext db) : IRefre
 
         if (updatedRows != 1)
         {
+            // A used token came back, so it may be stolen. End the whole session.
+            await RevokeSessionAsync(currentToken.SessionId, now, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return null;
         }
 
@@ -86,15 +89,16 @@ public sealed class PostgresRefreshSessionService(CommerceDbContext db) : IRefre
 
         await LockSessionAsync(activeSessionId, cancellationToken);
 
-        var now = DateTime.UtcNow;
-        await db.RefreshTokens
-            .Where(token => token.SessionId == activeSessionId && token.RevokedAt == null)
+        await RevokeSessionAsync(activeSessionId, DateTime.UtcNow, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    private Task RevokeSessionAsync(Guid sessionId, DateTime now, CancellationToken cancellationToken) =>
+        db.RefreshTokens
+            .Where(token => token.SessionId == sessionId && token.RevokedAt == null)
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(token => token.RevokedAt, (DateTime?)now),
                 cancellationToken);
-
-        await transaction.CommitAsync(cancellationToken);
-    }
 
     private Task LockSessionAsync(Guid sessionId, CancellationToken cancellationToken) =>
         db.Database.ExecuteSqlInterpolatedAsync(

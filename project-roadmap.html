@@ -186,7 +186,7 @@
           ["Enforce roles and memberships", "Added Customer and SuperAdmin Identity roles, assigned Customer at registration in the same transaction, and put roles in the JWT. Vendor access uses tenant_memberships and the VendorStoreAccess policy. Verified the Customer, SuperAdmin, and Vendor policies across both stores. Membership changes take effect on the next request because they are checked in PostgreSQL. Role changes take effect with the next access token, within 15 minutes."],
           ["Build platform tenant workflows", "Added SuperAdmin-only /api/platform/stores endpoints to create, disable, and enable stores and to assign and remove vendors by email. Platform routes skip tenant resolution with [SkipTenantResolution]. Each successful change writes an audit_log row with the actor, action, store, target user, and time in the same transaction. Verified access control, validation, duplicate handling, immediate store disable, and audit rows on real PostgreSQL."],
           ["Add the MediatR pipeline behaviors", "Moved register, login, and all platform store operations to MediatR commands with logging and FluentValidation pipeline behaviors. Errors now use Problem Details, including empty 401/403/404 responses and a 500 that hides its details. Serilog writes one line per request with a trace ID that matches the traceId in error responses. Verified 41 real-request checks, including that no passwords, tokens, or emails reach the logs."],
-          ["Verify the auth and role matrix", "Exercise sign-in, refresh, logout, membership changes, and permitted and denied operations across both stores."]
+          ["Verify the auth and role matrix", "Added integration tests that send real requests to the API against a separate commerce_tests PostgreSQL database. All 11 pass: sign-in, refresh, logout, SuperAdmin-only store creation, vendor access to their own store but not another, and immediate loss of access after removal. Reusing an old refresh token now ends the whole session."]
         ]
       },
       {
@@ -276,7 +276,7 @@
     const verifiedTasks = [
       "setup-1", "setup-2", "setup-3", "setup-4", "setup-5", "setup-6", "setup-7", "setup-8",
       "tenancy-1", "tenancy-2", "tenancy-3", "tenancy-4", "tenancy-5", "tenancy-6", "tenancy-7",
-      "auth-1", "auth-2", "auth-3", "auth-4", "auth-5"
+      "auth-1", "auth-2", "auth-3", "auth-4", "auth-5", "auth-6"
     ];
     let completed = new Set(verifiedTasks);
     try {
