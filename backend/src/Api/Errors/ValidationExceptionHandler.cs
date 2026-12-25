@@ -6,8 +6,7 @@ namespace MultiTenantCommerce.Api.Errors;
 
 internal sealed class ValidationExceptionHandler : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(
-        HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         if (exception is not ValidationException validationException)
         {

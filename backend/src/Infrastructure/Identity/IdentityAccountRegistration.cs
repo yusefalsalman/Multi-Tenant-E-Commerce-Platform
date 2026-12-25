@@ -6,9 +6,7 @@ using Npgsql;
 
 namespace MultiTenantCommerce.Infrastructure.Identity;
 
-public sealed class IdentityAccountRegistration(
-    UserManager<ApplicationUser> users,
-    CommerceDbContext db) : IAccountRegistration
+public sealed class IdentityAccountRegistration(UserManager<ApplicationUser> users, CommerceDbContext db) : IAccountRegistration
 {
     public async Task<AccountRegistrationResult> RegisterAsync(string displayName, string email, string password)
     {
