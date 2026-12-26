@@ -24,6 +24,14 @@ internal sealed class ProductVariantConfiguration : IEntityTypeConfiguration<Pro
         builder.Property(variant => variant.Sku).HasColumnName("sku").HasColumnType("varchar");
         builder.Property(variant => variant.UnitPrice).HasColumnName("unit_price").HasColumnType("numeric");
 
+        builder.Property(variant => variant.IsActive)
+            .HasColumnName("is_active")
+            .HasDefaultValue(true);
+
+        builder.Property<uint>("Version")
+            .HasColumnName("xmin")
+            .IsRowVersion();
+
         builder.HasIndex(variant => new { variant.TenantId, variant.Sku }).IsUnique();
         builder.HasAlternateKey(variant => new { variant.TenantId, variant.Id });
 

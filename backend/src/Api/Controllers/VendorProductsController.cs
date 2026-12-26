@@ -1,0 +1,88 @@
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using MultiTenantCommerce.Api.Authorization;
+using MultiTenantCommerce.Application.Catalog;
+
+namespace MultiTenantCommerce.Api.Controllers;
+
+[ApiController]
+[Route("api/stores/{storeSlug}/vendor/products")]
+[Authorize(Policy = VendorStoreRequirement.PolicyName)]
+public sealed class VendorProductsController(ISender sender) : ControllerBase
+{
+    [HttpPost]
+    public async Task<ActionResult<CreatedProduct>> Create(CreateProductRequest request, CancellationToken cancellationToken)
+    {
+        var product = await sender.Send(new CreateProductCommand(request.Name), cancellationToken);
+        return StatusCode(StatusCodes.Status201Created, product);
+    }
+
+    [HttpPut("{productId:int}")]
+    public async Task<IActionResult> Edit(int productId, EditProductRequest request, CancellationToken cancellationToken)
+    {
+        var outcome = await sender.Send(new EditProductCommand(productId, request.Name), cancellationToken);
+        return ToResponse(outcome);
+    }
+
+    [HttpPost("{productId:int}/publish")]
+    public async Task<IActionResult> Publish(int productId, CancellationToken cancellationToken)
+    {
+        var outcome = await sender.Send(new PublishProductCommand(productId), cancellationToken);
+        return ToResponse(outcome);
+    }
+
+    [HttpPost("{productId:int}/archive")]
+    public async Task<IActionResult> Archive(int productId, CancellationToken cancellationToken)
+    {
+        var outcome = await sender.Send(new ArchiveProductCommand(productId), cancellationToken);
+        return ToResponse(outcome);
+    }
+
+    [HttpPost("{productId:int}/variants")]
+    public async Task<ActionResult<CreatedVariant>> AddVariant(int productId, AddVariantRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new AddVariantCommand(productId, request.Name, request.Sku, request.UnitPrice), cancellationToken);
+
+        return result.Outcome switch
+        {
+            AddVariantOutcome.Added => StatusCode(StatusCodes.Status201Created, result.Variant),
+            AddVariantOutcome.ProductArchived => Problem(statusCode: StatusCodes.Status409Conflict, detail: "An archived product can't be changed."),
+            AddVariantOutcome.SkuTaken => Problem(statusCode: StatusCodes.Status409Conflict, detail: "This store already uses this SKU."),
+            _ => Problem(statusCode: StatusCodes.Status404NotFound, detail: "Product not found.")
+        };
+    }
+
+    [HttpPut("{productId:int}/variants/{variantId:int}")]
+    public async Task<IActionResult> EditVariant(int productId, int variantId, EditVariantRequest request, CancellationToken cancellationToken)
+    {
+        var outcome = await sender.Send(new EditVariantCommand(productId, variantId, request.Name, request.Sku, request.UnitPrice), cancellationToken);
+        return ToResponse(outcome);
+    }
+
+    [HttpPost("{productId:int}/variants/{variantId:int}/archive")]
+    public async Task<IActionResult> ArchiveVariant(int productId, int variantId, CancellationToken cancellationToken)
+    {
+        var outcome = await sender.Send(new ArchiveVariantCommand(productId, variantId), cancellationToken);
+        return ToResponse(outcome);
+    }
+
+    private IActionResult ToResponse(ProductChangeOutcome outcome) => outcome switch
+    {
+        ProductChangeOutcome.Changed => NoContent(),
+        ProductChangeOutcome.Archived => Problem(statusCode: StatusCodes.Status409Conflict, detail: "An archived product or variant can't be changed."),
+        ProductChangeOutcome.NotReady => Problem(statusCode: StatusCodes.Status409Conflict, detail: "Add an active variant with a price before publishing."),
+        ProductChangeOutcome.Conflict => Problem(statusCode: StatusCodes.Status409Conflict, detail: "Someone else changed this product. Reload and try again."),
+        ProductChangeOutcome.SkuTaken => Problem(statusCode: StatusCodes.Status409Conflict, detail: "This store already uses this SKU."),
+        ProductChangeOutcome.VariantNotFound => Problem(statusCode: StatusCodes.Status404NotFound, detail: "Variant not found."),
+        _ => Problem(statusCode: StatusCodes.Status404NotFound, detail: "Product not found.")
+    };
+
+    public sealed record CreateProductRequest(string Name);
+
+    public sealed record EditProductRequest(string Name);
+
+    public sealed record AddVariantRequest(string Name, string Sku, decimal UnitPrice);
+
+    public sealed record EditVariantRequest(string Name, string Sku, decimal UnitPrice);
+}

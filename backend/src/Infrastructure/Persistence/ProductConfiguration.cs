@@ -25,6 +25,16 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasColumnType("varchar")
             .IsRequired();
 
+        builder.Property(product => product.Status)
+            .HasColumnName("status")
+            .HasColumnType("varchar")
+            .HasConversion<string>()
+            .HasDefaultValue(ProductStatus.Draft);
+
+        builder.Property<uint>("Version")
+            .HasColumnName("xmin")
+            .IsRowVersion();
+
         builder.HasOne<Tenant>()
             .WithMany()
             .HasForeignKey(product => product.TenantId)

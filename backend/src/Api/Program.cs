@@ -11,6 +11,7 @@ using MultiTenantCommerce.Api.Errors;
 using MultiTenantCommerce.Api.Tenancy;
 using MultiTenantCommerce.Application.Accounts;
 using MultiTenantCommerce.Application.Behaviors;
+using MultiTenantCommerce.Application.Catalog;
 using MultiTenantCommerce.Application.Platform;
 using MultiTenantCommerce.Application.Tenancy;
 using MultiTenantCommerce.Infrastructure.Identity;
@@ -108,6 +109,7 @@ builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<ITenantLookup, PostgresTenantLookup>();
 builder.Services.AddScoped<IStoreReader, PostgresStoreReader>();
 builder.Services.AddScoped<IStoreAdministration, PostgresStoreAdministration>();
+builder.Services.AddScoped<IProductAdministration, PostgresProductAdministration>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateStoreCommand>();
 builder.Services.AddMediatR(configuration =>
 {

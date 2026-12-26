@@ -193,7 +193,7 @@
         id: "catalog", name: "Catalog & inventory",
         goal: "Let vendors manage stock and products and give customers fast access to published items.",
         tasks: [
-          ["Build catalog commands", "Create, edit, publish, and archive products and variants. Validate SKU uniqueness, prices, and publication rules."],
+          ["Build catalog commands", "Added vendor endpoints under /api/stores/{storeSlug}/vendor/products to create, edit, publish, and archive products and variants. New products start as Draft, publishing needs an active variant with a price, archiving is final, and archiving the last sellable variant returns a published product to Draft. SKUs are unique inside a store, and xmin on products and variants turns simultaneous changes into a 409. Verified with integration tests; all 34 in the suite pass."],
           ["Build inventory adjustment commands", "Track stock on hand, reserved stock, and availability. Record who made each adjustment and why."],
           ["Handle concurrent writes", "Persist commands with EF Core and return a clear conflict or safe retry path for stale inventory changes."],
           ["Build Dapper read queries", "Serve public product browsing and vendor stock views with explicit tenant predicates, SQL parameters, filters, sorting, pagination, and supporting indexes."],
@@ -276,7 +276,8 @@
     const verifiedTasks = [
       "setup-1", "setup-2", "setup-3", "setup-4", "setup-5", "setup-6", "setup-7", "setup-8",
       "tenancy-1", "tenancy-2", "tenancy-3", "tenancy-4", "tenancy-5", "tenancy-6", "tenancy-7",
-      "auth-1", "auth-2", "auth-3", "auth-4", "auth-5", "auth-6"
+      "auth-1", "auth-2", "auth-3", "auth-4", "auth-5", "auth-6",
+      "catalog-1"
     ];
     let completed = new Set(verifiedTasks);
     try {

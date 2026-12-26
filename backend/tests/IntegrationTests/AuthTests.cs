@@ -1,23 +1,16 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.DependencyInjection;
-using MultiTenantCommerce.Api.Auth;
 using MultiTenantCommerce.Api.Controllers;
-using MultiTenantCommerce.Application.Accounts;
-using MultiTenantCommerce.Application.Platform;
-using MultiTenantCommerce.Infrastructure.Identity;
 
 namespace MultiTenantCommerce.IntegrationTests;
 
 [Collection(ApiCollection.Name)]
-public sealed class AuthTests(CommerceApiFactory api)
+public sealed class AuthTests(CommerceApiFactory api) : ApiTestBase(api)
 {
     [Fact]
     public async Task Visitor_cannot_read_me()
     {
-        var client = api.CreateClient();
+        var client = Api.CreateClient();
 
         var response = await client.GetAsync("/api/auth/me");
 
@@ -76,7 +69,7 @@ public sealed class AuthTests(CommerceApiFactory api)
         var refresh = await client.PostAsync("/api/auth/refresh", null);
         var cookie = refresh.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
 
-        var other = api.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = false });
+        var other = Api.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = false });
         other.DefaultRequestHeaders.Add("Cookie", cookie);
 
         var firstUse = await other.PostAsync("/api/auth/refresh", null);
@@ -94,7 +87,7 @@ public sealed class AuthTests(CommerceApiFactory api)
         var stolenCookie = refresh.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
         await owner.PostAsync("/api/auth/refresh", null);
 
-        var thief = api.CreateClient();
+        var thief = Api.CreateClient();
         thief.DefaultRequestHeaders.Add("Cookie", stolenCookie);
         var thiefResponse = await thief.PostAsync("/api/auth/refresh", null);
         var ownerResponse = await owner.PostAsync("/api/auth/refresh", null);
@@ -143,45 +136,10 @@ public sealed class AuthTests(CommerceApiFactory api)
         var admin = await LoginAsAdminAsync();
         await CreateStoreAsync(admin, "store-d");
 
-        var visitor = await api.CreateClient().GetAsync("/api/stores/store-d/vendor-check");
+        var visitor = await Api.CreateClient().GetAsync("/api/stores/store-d/vendor-check");
         var superAdmin = await admin.GetAsync("/api/stores/store-d/vendor-check");
 
         Assert.Equal(HttpStatusCode.Unauthorized, visitor.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, superAdmin.StatusCode);
-    }
-
-    private async Task<HttpClient> LoginAsAdminAsync()
-    {
-        await LoginAsNewUserAsync("admin@test.local");
-        await MakeSuperAdminAsync("admin@test.local");
-        return await LoginAsNewUserAsync("admin@test.local");
-    }
-
-    private static async Task<CreatedStore> CreateStoreAsync(HttpClient admin, string slug)
-    {
-        var response = await admin.PostAsJsonAsync("/api/platform/stores", new { name = slug, slug, currencyCode = "USD" });
-        return (await response.Content.ReadFromJsonAsync<CreatedStore>())!;
-    }
-
-    private async Task<HttpClient> LoginAsNewUserAsync(string email)
-    {
-        var client = api.CreateClient();
-        var account = new { displayName = "Test user", email, password = "Passw0rd!" };
-
-        await client.PostAsJsonAsync("/api/auth/register", account);
-        var login = await client.PostAsJsonAsync("/api/auth/login", account);
-        var token = await login.Content.ReadFromJsonAsync<AccessTokenResponse>();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token!.AccessToken);
-
-        return client;
-    }
-
-    private async Task MakeSuperAdminAsync(string email)
-    {
-        using var scope = api.Services.CreateScope();
-        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-
-        var user = await users.FindByEmailAsync(email);
-        await users.AddToRoleAsync(user!, PlatformRoles.SuperAdmin);
     }
 }

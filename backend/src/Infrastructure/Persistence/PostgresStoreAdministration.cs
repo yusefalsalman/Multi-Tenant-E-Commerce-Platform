@@ -35,12 +35,11 @@ public sealed class PostgresStoreAdministration(
         {
             await db.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException exception) when (
-            exception.InnerException is PostgresException
-            {
-                SqlState: PostgresErrorCodes.UniqueViolation,
-                ConstraintName: "IX_tenants_slug"
-            })
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "IX_tenants_slug"
+        })
         {
             return new CreateStoreResult(null, ["A store already uses this slug."]);
         }
