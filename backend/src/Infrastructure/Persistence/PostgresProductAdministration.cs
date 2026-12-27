@@ -96,6 +96,10 @@ public sealed class PostgresProductAdministration(
         }
 
         var variant = new ProductVariant(product.TenantId, product.Id, name, sku, unitPrice);
+
+        // The variant's ID exists only after the first save, so both saves share one transaction.
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
         db.ProductVariants.Add(variant);
 
         if (await SaveChangeAsync(cancellationToken) == ProductChangeOutcome.SkuTaken)
@@ -103,9 +107,11 @@ public sealed class PostgresProductAdministration(
             return new AddVariantResult(AddVariantOutcome.SkuTaken, null);
         }
 
-        return new AddVariantResult(
-            AddVariantOutcome.Added,
-            new CreatedVariant(variant.Id, variant.ProductId, variant.Name, variant.Sku, variant.UnitPrice));
+        db.Inventory.Add(new Inventory(variant.TenantId, variant.Id, quantityOnHand: 0));
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return new AddVariantResult(AddVariantOutcome.Added, new CreatedVariant(variant.Id, variant.ProductId, variant.Name, variant.Sku, variant.UnitPrice));
     }
 
     public async Task<ProductChangeOutcome> EditVariantAsync(int productId, int variantId, string name, string sku, decimal unitPrice, CancellationToken cancellationToken)

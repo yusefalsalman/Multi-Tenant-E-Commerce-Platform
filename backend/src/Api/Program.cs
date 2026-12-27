@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -27,7 +28,9 @@ builder.Services.AddSerilog(configuration => configuration
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(
+        new JsonStringEnumConverter(allowIntegerValues: false)));
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
@@ -110,6 +113,7 @@ builder.Services.AddScoped<ITenantLookup, PostgresTenantLookup>();
 builder.Services.AddScoped<IStoreReader, PostgresStoreReader>();
 builder.Services.AddScoped<IStoreAdministration, PostgresStoreAdministration>();
 builder.Services.AddScoped<IProductAdministration, PostgresProductAdministration>();
+builder.Services.AddScoped<IStockAdministration, PostgresStockAdministration>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateStoreCommand>();
 builder.Services.AddMediatR(configuration =>
 {

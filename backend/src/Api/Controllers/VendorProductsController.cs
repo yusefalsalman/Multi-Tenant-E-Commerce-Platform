@@ -1,8 +1,10 @@
+using System.ComponentModel.DataAnnotations;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MultiTenantCommerce.Api.Authorization;
 using MultiTenantCommerce.Application.Catalog;
+using MultiTenantCommerce.Domain.Catalog;
 
 namespace MultiTenantCommerce.Api.Controllers;
 
@@ -67,6 +69,21 @@ public sealed class VendorProductsController(ISender sender) : ControllerBase
         return ToResponse(outcome);
     }
 
+    [HttpPost("{productId:int}/variants/{variantId:int}/stock-adjustments")]
+    public async Task<ActionResult<StockLevel>> AdjustStock(int productId, int variantId, AdjustStockRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new AdjustStockCommand(productId, variantId, request.QuantityChange, request.Reason!.Value), cancellationToken);
+
+        return result.Outcome switch
+        {
+            AdjustStockOutcome.Adjusted => Ok(result.Stock),
+            AdjustStockOutcome.Archived => Problem(statusCode: StatusCodes.Status409Conflict, detail: "An archived product or variant can't be changed."),
+            AdjustStockOutcome.NotEnoughStock => Problem(statusCode: StatusCodes.Status409Conflict, detail: "There isn't enough available stock."),
+            _ => Problem(statusCode: StatusCodes.Status404NotFound, detail: "Variant not found.")
+        };
+    }
+
     private IActionResult ToResponse(ProductChangeOutcome outcome) => outcome switch
     {
         ProductChangeOutcome.Changed => NoContent(),
@@ -85,4 +102,7 @@ public sealed class VendorProductsController(ISender sender) : ControllerBase
     public sealed record AddVariantRequest(string Name, string Sku, decimal UnitPrice);
 
     public sealed record EditVariantRequest(string Name, string Sku, decimal UnitPrice);
+
+    // Nullable, so a missing reason is refused instead of becoming the first enum value.
+    public sealed record AdjustStockRequest(int QuantityChange, [Required] StockChangeReason? Reason);
 }

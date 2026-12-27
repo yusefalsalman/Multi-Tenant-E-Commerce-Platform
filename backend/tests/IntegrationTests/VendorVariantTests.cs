@@ -27,6 +27,22 @@ public sealed class VendorVariantTests(CommerceApiFactory api) : ApiTestBase(api
         Assert.Equal(HttpStatusCode.NoContent, publish.StatusCode);
     }
 
+    [Fact]
+    public async Task New_variant_starts_with_zero_stock()
+    {
+        const string slug = "variant-store-m";
+        var vendor = await LoginAsVendorAsync("mona@test.local", slug);
+        var productId = await CreateProductAsync(vendor, slug, "Dark Roast");
+
+        var variantId = await ReadIdAsync(await AddVariantAsync(vendor, slug, productId, "BAG"));
+
+        using var scope = Api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CommerceDbContext>();
+        var stock = await db.Inventory.IgnoreQueryFilters().SingleAsync(stock => stock.ProductVariantId == variantId);
+
+        Assert.Equal((0, 0), (stock.QuantityOnHand, stock.QuantityReserved));
+    }
+
     [Theory]
     [InlineData("", "BAG", 10)]
     [InlineData("Bag", "", 10)]

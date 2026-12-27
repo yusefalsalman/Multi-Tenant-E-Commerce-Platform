@@ -26,6 +26,7 @@ public sealed class CommerceDbContext : IdentityDbContext<ApplicationUser, Ident
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<Inventory> Inventory => Set<Inventory>();
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
     internal DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     internal DbSet<TenantMembership> TenantMemberships => Set<TenantMembership>();
     internal DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
@@ -40,6 +41,7 @@ public sealed class CommerceDbContext : IdentityDbContext<ApplicationUser, Ident
         modelBuilder.ApplyConfiguration(new ProductConfiguration());
         modelBuilder.ApplyConfiguration(new ProductVariantConfiguration());
         modelBuilder.ApplyConfiguration(new InventoryConfiguration());
+        modelBuilder.ApplyConfiguration(new StockMovementConfiguration());
         modelBuilder.ApplyConfiguration(new AuditLogEntryConfiguration());
 
         modelBuilder.Entity<IdentityRole<int>>().HasData(
@@ -61,6 +63,7 @@ public sealed class CommerceDbContext : IdentityDbContext<ApplicationUser, Ident
         modelBuilder.Entity<Product>().HasQueryFilter(product => product.TenantId == CurrentTenantId);
         modelBuilder.Entity<ProductVariant>().HasQueryFilter(variant => variant.TenantId == CurrentTenantId);
         modelBuilder.Entity<Inventory>().HasQueryFilter(stock => stock.TenantId == CurrentTenantId);
+        modelBuilder.Entity<StockMovement>().HasQueryFilter(movement => movement.TenantId == CurrentTenantId);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
@@ -82,7 +85,7 @@ public sealed class CommerceDbContext : IdentityDbContext<ApplicationUser, Ident
 
         foreach (var entry in ChangeTracker.Entries())
         {
-            if (entry.Entity is not (Product or ProductVariant or CatalogInventory) ||
+            if (entry.Entity is not (Product or ProductVariant or CatalogInventory or StockMovement) ||
                 entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted))
             {
                 continue;

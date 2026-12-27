@@ -28,4 +28,19 @@ public sealed class Inventory
     public DateTimeOffset? UpdatedAt { get; private set; }
     public int? CreatedBy { get; private set; }
     public int? UpdatedBy { get; private set; }
+
+    public int QuantityAvailable => QuantityOnHand - QuantityReserved;
+
+    // Returns false if the change would take stock that is reserved for orders.
+    public bool Adjust(int quantityChange)
+    {
+        var newQuantity = QuantityOnHand + quantityChange;
+        if (newQuantity < QuantityReserved)
+        {
+            return false;
+        }
+
+        QuantityOnHand = newQuantity;
+        return true;
+    }
 }
