@@ -94,6 +94,70 @@ public sealed class VendorStockTests(CommerceApiFactory api) : ApiTestBase(api)
         Assert.Empty(await ReadMovementsAsync(variantId));
     }
 
+    [Fact]
+    public async Task Two_stock_changes_at_the_same_moment_both_count()
+    {
+        const string slug = "stock-store-f";
+        var vendor = await LoginAsVendorAsync("stock-f@test.local", slug);
+        var (productId, variantId) = await CreateVariantAsync(vendor, slug);
+        await AdjustAsync(vendor, slug, productId, variantId, 10, "NewDelivery");
+
+        var responses = await AtTheSameMomentAsync(
+            variantId,
+            () => AdjustAsync(vendor, slug, productId, variantId, 20, "NewDelivery"),
+            () => AdjustAsync(vendor, slug, productId, variantId, -2, "Damaged"));
+
+        Assert.All(responses, response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
+        Assert.Equal(28, await ReadOnHandAsync(variantId));
+        Assert.Equal([-2, 10, 20], (await ReadMovementsAsync(variantId)).Select(movement => movement.QuantityChange).Order());
+    }
+
+    [Fact]
+    public async Task Two_removals_at_the_same_moment_cannot_take_the_same_stock()
+    {
+        const string slug = "stock-store-g";
+        var vendor = await LoginAsVendorAsync("stock-g@test.local", slug);
+        var (productId, variantId) = await CreateVariantAsync(vendor, slug);
+        await AdjustAsync(vendor, slug, productId, variantId, 10, "NewDelivery");
+
+        var responses = await AtTheSameMomentAsync(
+            variantId,
+            () => AdjustAsync(vendor, slug, productId, variantId, -7, "Lost"),
+            () => AdjustAsync(vendor, slug, productId, variantId, -7, "Lost"));
+
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.OK);
+        var refused = Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Conflict);
+        Assert.Contains("enough available stock", await refused.Content.ReadAsStringAsync());
+        Assert.Equal(3, await ReadOnHandAsync(variantId));
+        Assert.Equal(2, (await ReadMovementsAsync(variantId)).Count);
+    }
+
+    // Locks the stock row until both requests have read it, so they always collide.
+    private async Task<HttpResponseMessage[]> AtTheSameMomentAsync(int variantId, params Func<Task<HttpResponseMessage>>[] requests)
+    {
+        using var scope = Api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CommerceDbContext>();
+        await using var hold = await db.Database.BeginTransactionAsync();
+        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM inventory WHERE product_variant_id = {variantId} FOR UPDATE");
+
+        var running = requests.Select(request => request()).ToArray();
+        await WaitForBlockedSaveAsync(db, running.Length);
+        await hold.CommitAsync();
+
+        return await Task.WhenAll(running);
+    }
+
+    private async Task<int> ReadOnHandAsync(int variantId)
+    {
+        using var scope = Api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CommerceDbContext>();
+
+        return await db.Inventory.IgnoreQueryFilters()
+            .Where(stock => stock.ProductVariantId == variantId)
+            .Select(stock => stock.QuantityOnHand)
+            .SingleAsync();
+    }
+
     private static string StockUrl(string slug, int productId, int variantId) =>
         $"/api/stores/{slug}/vendor/products/{productId}/variants/{variantId}/stock-adjustments";
 

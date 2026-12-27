@@ -80,6 +80,7 @@ public sealed class VendorProductsController(ISender sender) : ControllerBase
             AdjustStockOutcome.Adjusted => Ok(result.Stock),
             AdjustStockOutcome.Archived => Problem(statusCode: StatusCodes.Status409Conflict, detail: "An archived product or variant can't be changed."),
             AdjustStockOutcome.NotEnoughStock => Problem(statusCode: StatusCodes.Status409Conflict, detail: "There isn't enough available stock."),
+            AdjustStockOutcome.Conflict => Problem(statusCode: StatusCodes.Status409Conflict, detail: "The stock is changing right now. Try again."),
             _ => Problem(statusCode: StatusCodes.Status404NotFound, detail: "Variant not found.")
         };
     }

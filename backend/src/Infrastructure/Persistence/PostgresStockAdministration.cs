@@ -9,7 +9,27 @@ public sealed class PostgresStockAdministration(
     CommerceDbContext db,
     ICurrentUser currentUser) : IStockAdministration
 {
+    private const int MaxAttempts = 3;
+
     public async Task<AdjustStockResult> AdjustAsync(int productId, int variantId, int quantityChange, StockChangeReason reason, CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; attempt <= MaxAttempts; attempt++)
+        {
+            try
+            {
+                return await TryAdjustAsync(productId, variantId, quantityChange, reason, cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Another request changed the stock first. Forget what we read and try again.
+                db.ChangeTracker.Clear();
+            }
+        }
+
+        return new AdjustStockResult(AdjustStockOutcome.Conflict, null);
+    }
+
+    private async Task<AdjustStockResult> TryAdjustAsync(int productId, int variantId, int quantityChange, StockChangeReason reason, CancellationToken cancellationToken)
     {
         var variant = await db.ProductVariants.SingleOrDefaultAsync(
             variant => variant.Id == variantId && variant.ProductId == productId, cancellationToken);
@@ -44,8 +64,6 @@ public sealed class PostgresStockAdministration(
         // One save, so the new quantity and its history row are stored together.
         await db.SaveChangesAsync(cancellationToken);
 
-        return new AdjustStockResult(
-            AdjustStockOutcome.Adjusted,
-            new StockLevel(variantId, stock.QuantityOnHand, stock.QuantityReserved, stock.QuantityAvailable));
+        return new AdjustStockResult(AdjustStockOutcome.Adjusted, new StockLevel(variantId, stock.QuantityOnHand, stock.QuantityReserved, stock.QuantityAvailable));
     }
 }
