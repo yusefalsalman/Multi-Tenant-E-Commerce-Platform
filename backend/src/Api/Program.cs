@@ -17,6 +17,7 @@ using MultiTenantCommerce.Application.Platform;
 using MultiTenantCommerce.Application.Tenancy;
 using MultiTenantCommerce.Infrastructure.Identity;
 using MultiTenantCommerce.Infrastructure.Persistence;
+using Npgsql;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -58,6 +59,9 @@ builder.Services.AddScoped<InventoryAuditInterceptor>();
 builder.Services.AddDbContext<CommerceDbContext>((services, options) =>
     options.UseNpgsql(connectionString)
         .AddInterceptors(services.GetRequiredService<InventoryAuditInterceptor>()));
+
+// Dapper reads use this. EF Core manages its own connections.
+builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
 
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]
     ?? throw new InvalidOperationException("JWT issuer is missing.");
@@ -114,6 +118,7 @@ builder.Services.AddScoped<IStoreReader, PostgresStoreReader>();
 builder.Services.AddScoped<IStoreAdministration, PostgresStoreAdministration>();
 builder.Services.AddScoped<IProductAdministration, PostgresProductAdministration>();
 builder.Services.AddScoped<IStockAdministration, PostgresStockAdministration>();
+builder.Services.AddScoped<IProductCatalogReader, DapperProductCatalogReader>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateStoreCommand>();
 builder.Services.AddMediatR(configuration =>
 {

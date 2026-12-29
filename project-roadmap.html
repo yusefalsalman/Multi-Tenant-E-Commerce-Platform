@@ -196,7 +196,7 @@
           ["Build catalog commands", "Added vendor endpoints under /api/stores/{storeSlug}/vendor/products to create, edit, publish, and archive products and variants. New products start as Draft, publishing needs an active variant with a price, archiving is final, and archiving the last sellable variant returns a published product to Draft. SKUs are unique inside a store, and xmin on products and variants turns simultaneous changes into a 409. Verified with integration tests; all 34 in the suite pass."],
           ["Build inventory adjustment commands", "Added a vendor endpoint that adds or removes stock with a required reason. The quantity can never drop below reserved stock, and each change writes a stock_movements row with the amount, reason, vendor, and time in the same save. New variants start with a zero stock row, and a migration added one to any variant without it. Verified with integration tests; all 39 in the suite pass."],
           ["Handle concurrent writes", "PostgreSQL xmin detects simultaneous changes to products, variants, and inventory. Stock adjustments retry up to three times with fresh data, because adding and removing stock stays correct on the new quantity, then return a 409. Product and variant edits return a 409 at once, so nobody's change is silently replaced. Verified that two stock changes at the same moment both count and that two removals cannot take the same stock; all 41 integration tests pass."],
-          ["Build Dapper read queries", "Serve public product browsing and vendor stock views with explicit tenant predicates, SQL parameters, filters, sorting, pagination, and supporting indexes."],
+          ["Build Dapper read queries", "Added four read endpoints. Anyone can list a store's published products with search, sorting, and pages, and open one product to see its variants as in stock or not, without quantities. Vendors can list all their products by status and see their stock with the lowest first. Every query filters by tenant_id and sends user values as SQL parameters. The existing tenant indexes serve these reads: an extra index on status and name was measured with 100,000 products, made no difference, and was left out. Verified with integration tests; all 61 in the suite pass."],
           ["Document catalog and inventory contracts", "Define customer and vendor DTOs and publish the endpoints in OpenAPI."],
           ["Verify storefront visibility and stock conflicts", "Confirm shoppers see only published items from their store and simultaneous updates cannot overwrite stock silently."]
         ]
@@ -277,7 +277,7 @@
       "setup-1", "setup-2", "setup-3", "setup-4", "setup-5", "setup-6", "setup-7", "setup-8",
       "tenancy-1", "tenancy-2", "tenancy-3", "tenancy-4", "tenancy-5", "tenancy-6", "tenancy-7",
       "auth-1", "auth-2", "auth-3", "auth-4", "auth-5", "auth-6",
-      "catalog-1", "catalog-2", "catalog-3"
+      "catalog-1", "catalog-2", "catalog-3", "catalog-4"
     ];
     let completed = new Set(verifiedTasks);
     try {

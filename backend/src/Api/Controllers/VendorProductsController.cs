@@ -13,6 +13,11 @@ namespace MultiTenantCommerce.Api.Controllers;
 [Authorize(Policy = VendorStoreRequirement.PolicyName)]
 public sealed class VendorProductsController(ISender sender) : ControllerBase
 {
+    [HttpGet]
+    public async Task<ActionResult<PagedResult<VendorProductListItem>>> List(
+        CancellationToken cancellationToken, int page = 1, int pageSize = 20, string? search = null, ProductStatus? status = null) =>
+        Ok(await sender.Send(new ListVendorProductsQuery(page, pageSize, search, status), cancellationToken));
+
     [HttpPost]
     public async Task<ActionResult<CreatedProduct>> Create(CreateProductRequest request, CancellationToken cancellationToken)
     {
