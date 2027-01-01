@@ -132,6 +132,55 @@ public sealed class VendorStockTests(CommerceApiFactory api) : ApiTestBase(api)
         Assert.Equal(2, (await ReadMovementsAsync(variantId)).Count);
     }
 
+    [Fact]
+    public async Task Stock_change_that_keeps_colliding_is_refused()
+    {
+        const string slug = "stock-store-h";
+        var vendor = await LoginAsVendorAsync("stock-h@test.local", slug);
+        var (productId, variantId) = await CreateVariantAsync(vendor, slug);
+        await AdjustAsync(vendor, slug, productId, variantId, 10, "NewDelivery");
+
+        await BlockStockUpdatesAsync(variantId);
+        HttpResponseMessage refused;
+        try
+        {
+            refused = await AdjustAsync(vendor, slug, productId, variantId, 5, "NewDelivery");
+        }
+        finally
+        {
+            await AllowStockUpdatesAsync();
+        }
+
+        AssertProblem(HttpStatusCode.Conflict, refused);
+        Assert.Contains("changing right now", await refused.Content.ReadAsStringAsync());
+        Assert.Equal(10, await ReadOnHandAsync(variantId));
+        Assert.Single(await ReadMovementsAsync(variantId));
+
+        var later = await AdjustAsync(vendor, slug, productId, variantId, 5, "NewDelivery");
+        Assert.Equal(HttpStatusCode.OK, later.StatusCode);
+        Assert.Equal(15, await ReadOnHandAsync(variantId));
+    }
+
+    // Makes every update of this stock row change 0 rows, which is what EF Core sees
+    // when another request always saves first.
+    private Task BlockStockUpdatesAsync(int variantId) => RunSqlAsync($"""
+        CREATE FUNCTION skip_stock_update() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RETURN NULL; END';
+        CREATE TRIGGER skip_stock_update BEFORE UPDATE ON inventory
+            FOR EACH ROW WHEN (OLD.product_variant_id = {variantId}) EXECUTE FUNCTION skip_stock_update();
+        """);
+
+    private Task AllowStockUpdatesAsync() => RunSqlAsync("DROP FUNCTION IF EXISTS skip_stock_update CASCADE;");
+
+    // A trigger can't take SQL parameters. The only value put in the text is an int from the test.
+    private async Task RunSqlAsync(string sql)
+    {
+        using var scope = Api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CommerceDbContext>();
+#pragma warning disable EF1002
+        await db.Database.ExecuteSqlRawAsync(sql);
+#pragma warning restore EF1002
+    }
+
     // Locks the stock row until both requests have read it, so they always collide.
     private async Task<HttpResponseMessage[]> AtTheSameMomentAsync(int variantId, params Func<Task<HttpResponseMessage>>[] requests)
     {

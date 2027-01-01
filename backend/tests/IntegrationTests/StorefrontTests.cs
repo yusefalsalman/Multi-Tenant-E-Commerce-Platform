@@ -187,11 +187,73 @@ public sealed class StorefrontTests(CommerceApiFactory api) : ApiTestBase(api)
         }
     }
 
-    private static async Task AddStockAsync(HttpClient vendor, string slug, int productId, int variantId, int quantityChange)
+    [Fact]
+    public async Task Disabled_store_hides_its_products()
+    {
+        const string slug = "front-store-j";
+        var vendor = await LoginAsVendorAsync("front-j@test.local", slug);
+        var productId = await CreateProductWithPricesAsync(vendor, slug, "Dark Roast", 10);
+        await PostAsync(vendor, slug, $"{productId}/publish");
+        var admin = await LoginAsAdminAsync();
+        var storeId = await ReadStoreIdAsync(slug);
+        var visitor = Api.CreateClient();
+        string[] urls = [$"/api/stores/{slug}/products", $"/api/stores/{slug}/products/{productId}"];
+
+        (await admin.PostAsync($"/api/platform/stores/{storeId}/disable", null)).EnsureSuccessStatusCode();
+        foreach (var url in urls)
+        {
+            AssertProblem(HttpStatusCode.NotFound, await visitor.GetAsync(url));
+        }
+
+        (await admin.PostAsync($"/api/platform/stores/{storeId}/enable", null)).EnsureSuccessStatusCode();
+        foreach (var url in urls)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync(url)).StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task Shopper_sees_each_vendor_change()
+    {
+        const string slug = "front-store-k";
+        var vendor = await LoginAsVendorAsync("front-k@test.local", slug);
+        var visitor = Api.CreateClient();
+        var productId = await CreateProductAsync(vendor, slug, "Dark Roast");
+        var variantId = await AddVariantAsync(vendor, slug, productId, "BAG", 10);
+        var url = $"/api/stores/{slug}/products/{productId}";
+
+        async Task<bool> InStockAsync() =>
+            Assert.Single((await visitor.GetFromJsonAsync<ProductDetails>(url))!.Variants).InStock;
+
+        AssertProblem(HttpStatusCode.NotFound, await visitor.GetAsync(url));
+
+        await PostAsync(vendor, slug, $"{productId}/publish");
+        Assert.False(await InStockAsync());
+
+        await AddStockAsync(vendor, slug, productId, variantId, 5);
+        Assert.True(await InStockAsync());
+
+        await AddStockAsync(vendor, slug, productId, variantId, -5, "Damaged");
+        Assert.False(await InStockAsync());
+
+        // Without a sellable variant the product goes back to Draft.
+        await PostAsync(vendor, slug, $"{productId}/variants/{variantId}/archive");
+        AssertProblem(HttpStatusCode.NotFound, await visitor.GetAsync(url));
+        Assert.Empty((await ListProductsAsync(slug)).Items);
+    }
+
+    private async Task<int> ReadStoreIdAsync(string slug)
+    {
+        using var scope = Api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CommerceDbContext>();
+        return await db.Tenants.Where(tenant => tenant.Slug == slug).Select(tenant => tenant.Id).SingleAsync();
+    }
+
+    private static async Task AddStockAsync(HttpClient vendor, string slug, int productId, int variantId, int quantityChange, string reason = "NewDelivery")
     {
         var response = await vendor.PostAsJsonAsync(
             $"/api/stores/{slug}/vendor/products/{productId}/variants/{variantId}/stock-adjustments",
-            new { quantityChange, reason = "NewDelivery" });
+            new { quantityChange, reason });
         response.EnsureSuccessStatusCode();
     }
 
