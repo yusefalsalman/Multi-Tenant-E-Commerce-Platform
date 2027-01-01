@@ -9,6 +9,7 @@ using Microsoft.OpenApi;
 using MultiTenantCommerce.Api.Auth;
 using MultiTenantCommerce.Api.Authorization;
 using MultiTenantCommerce.Api.Errors;
+using MultiTenantCommerce.Api.OpenApi;
 using MultiTenantCommerce.Api.Tenancy;
 using MultiTenantCommerce.Application.Accounts;
 using MultiTenantCommerce.Application.Behaviors;
@@ -45,6 +46,19 @@ builder.Services.AddSwaggerGen(options =>
         Title = "Multi-Tenant Commerce API",
         Version = "v1"
     });
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Paste the access token from POST /api/auth/login."
+    });
+    options.OperationFilter<BearerTokenFilter>();
+
+    // Without these, every string and list looks like it could be null.
+    options.SupportNonNullableReferenceTypes();
+    options.NonNullableReferenceTypesAsRequired();
 });
 
 builder.Services.AddScoped<TenantContext>();

@@ -10,11 +10,16 @@ namespace MultiTenantCommerce.Api.Controllers;
 public sealed class ProductsController(ISender sender) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PagedResult<ProductListItem>>> List(
         CancellationToken cancellationToken, int page = 1, int pageSize = 20, string? search = null, ProductSort sort = ProductSort.Name) =>
         Ok(await sender.Send(new ListProductsQuery(page, pageSize, search, sort), cancellationToken));
 
     [HttpGet("{productId:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ProductDetails>> Get(int productId, CancellationToken cancellationToken)
     {
         var product = await sender.Send(new GetProductQuery(productId), cancellationToken);
